@@ -1,8 +1,9 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import './employees.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { ListFilter, Plus } from 'lucide-react'
 import { Dialog } from 'primereact/dialog'
 import { Dropdown } from 'primereact/dropdown'
@@ -13,7 +14,9 @@ import {
   DataTable,
   TablePagination,
   type DataTableColumn,
-} from '../../components/ui/DataTable'
+} from '../../components/shared/tables/DataTable'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
+import { SectionPanel } from '../../components/shared/layout/SectionPanel'
 import { useAuth } from '../auth/AuthContext'
 import {
   createEmployee,
@@ -28,7 +31,6 @@ import {
 export function EmployeesPage() {
   const { t, i18n } = useTranslation('employees')
   const location = useLocation()
-  const navigate = useNavigate()
   const auth = useAuth()
   const queryClient = useQueryClient()
 
@@ -69,6 +71,9 @@ export function EmployeesPage() {
   )
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
+  const [selectedRoleCode, setSelectedRoleCode] = useState<string | null>(null)
+  const [permissionSearch, setPermissionSearch] = useState('')
+  const [permissionGroup, setPermissionGroup] = useState('all')
   const selectedEmployee = useMemo(
     () => employeesQuery.data?.find((employee) => employee.id === selectedId) ?? null,
     [employeesQuery.data, selectedId],
@@ -143,6 +148,24 @@ export function EmployeesPage() {
     }
     return map
   }, [permissionsQuery.data, i18n.language])
+  const roleGroups = useMemo(
+    () => [...new Set((permissionsQuery.data ?? []).map((item) => item.group))],
+    [permissionsQuery.data],
+  )
+  const selectedRole =
+    (rolesQuery.data ?? []).find(
+      (role) => role.code === (selectedRoleCode ?? rolesQuery.data?.[0]?.code),
+    ) ?? null
+  const visiblePermissions = (permissionsQuery.data ?? []).filter((permission) => {
+    const term = permissionSearch.trim().toLocaleLowerCase()
+    const matchesGroup = permissionGroup === 'all' || permission.group === permissionGroup
+    const matchesSearch =
+      !term ||
+      `${permission.key} ${roleDescriptions.get(permission.key) ?? ''} ${permission.group}`
+        .toLocaleLowerCase()
+        .includes(term)
+    return matchesGroup && matchesSearch
+  })
 
   const filteredEmployees = useMemo(() => {
     const term = search.trim().toLocaleLowerCase()
@@ -209,49 +232,26 @@ export function EmployeesPage() {
   }
 
   return (
-    <main className="page-shell employees-page">
-      <section className="page-header">
-        <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
-          <h1>{rolesOpen ? t('matrixTitle') : t('employeesTitle')}</h1>
-          <p className="muted">{rolesOpen ? t('matrixSubtitle') : t('subtitle')}</p>
-        </div>
-        {!rolesOpen && canManageUsers && canManageRbac && (
-          <button
-            className="button primary"
-            type="button"
-            onClick={() => setCreateOpen(true)}
-          >
-            <Plus size={16} aria-hidden="true" />
-            {t('addUser')}
-          </button>
-        )}
-      </section>
-
-      <div className="employees-view-tabs" role="tablist" aria-label={t('title')}>
-        {canViewUsers && (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!rolesOpen}
-            className={rolesOpen ? 'button secondary' : 'button primary'}
-            onClick={() => navigate('/employees')}
-          >
-            {t('listTitle')}
-          </button>
-        )}
-        {canViewRbac && (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={rolesOpen}
-            className={rolesOpen ? 'button primary' : 'button secondary'}
-            onClick={() => navigate('/roles')}
-          >
-            {t('matrixTitle')}
-          </button>
-        )}
-      </div>
+    <main className="page-shell auran-workspace-page employees-page">
+      <PageHeader
+        eyebrow={t('eyebrow')}
+        title={rolesOpen ? t('matrixTitle') : t('employeesTitle')}
+        subtitle={rolesOpen ? t('matrixSubtitle') : t('subtitle')}
+        actions={
+          !rolesOpen &&
+          canManageUsers &&
+          canManageRbac && (
+            <button
+              className="button primary"
+              type="button"
+              onClick={() => setCreateOpen(true)}
+            >
+              <Plus size={16} aria-hidden="true" />
+              {t('addUser')}
+            </button>
+          )
+        }
+      />
 
       {canManageUsers && canManageRbac && (
         <Dialog
@@ -373,12 +373,10 @@ export function EmployeesPage() {
       )}
 
       {canViewUsers && !rolesOpen && (
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <h2>{t('listTitle')}</h2>
-              <p className="muted">{t('listSubtitle')}</p>
-            </div>
+        <SectionPanel
+          title={t('listTitle')}
+          subtitle={t('listSubtitle')}
+          actions={
             <div className="employees-list-actions">
               <span className="employees-count">
                 {filteredEmployees.length} {t('users')}
@@ -410,8 +408,8 @@ export function EmployeesPage() {
                 {filterCount ? ` (${filterCount})` : ''}
               </button>
             </div>
-          </div>
-
+          }
+        >
           {employeesQuery.isLoading && <p className="state">{t('loading')}</p>}
           {employeesQuery.isError && <p className="state error">{t('loadError')}</p>}
 
@@ -482,14 +480,13 @@ export function EmployeesPage() {
               }}
             />
           )}
-        </section>
+        </SectionPanel>
       )}
 
-      <Dialog
+      <FilterDialog
         header={t('filters')}
         visible={filtersOpen}
         modal
-        className="employees-filter-dialog"
         onHide={() => setFiltersOpen(false)}
       >
         <div className="employees-filter-fields">
@@ -546,7 +543,7 @@ export function EmployeesPage() {
             </button>
           </div>
         </div>
-      </Dialog>
+      </FilterDialog>
 
       {selectedEmployee && (
         <Dialog
@@ -685,36 +682,89 @@ export function EmployeesPage() {
       )}
 
       {canViewRbac && rolesOpen && (
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <h2>{t('matrixTitle')}</h2>
-              <p className="muted">{t('matrixSubtitle')}</p>
-            </div>
-          </div>
-
-          {rolesQuery.isLoading && <p className="state">{t('loadingRoles')}</p>}
-          {rolesQuery.data && (
-            <div className="role-matrix">
-              {rolesQuery.data.map((role) => (
-                <article className="role-card" key={role.code}>
-                  <div>
-                    <h3>{role.name}</h3>
-                    <p className="muted mono">{role.code}</p>
-                  </div>
-                  <ul>
-                    {role.permissions.map((permission) => (
-                      <li key={permission}>
-                        <strong>{permission}</strong>
-                        <span>{roleDescriptions.get(permission) ?? ''}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
+        <div className="role-matrix">
+          <SectionPanel title={t('systemRoles')} className="role-list-panel">
+            {rolesQuery.isLoading && <p className="state">{t('loadingRoles')}</p>}
+            <nav className="role-list" aria-label={t('systemRoles')}>
+              {(rolesQuery.data ?? []).map((role) => (
+                <button
+                  className="role-card"
+                  type="button"
+                  key={role.code}
+                  aria-pressed={selectedRole?.code === role.code}
+                  onClick={() => setSelectedRoleCode(role.code)}
+                >
+                  <strong>{role.name}</strong>
+                  <small className="mono">{role.code}</small>
+                  <span>{t('permissionCount', { count: role.permissions.length })}</span>
+                </button>
               ))}
-            </div>
+            </nav>
+          </SectionPanel>
+          {selectedRole && (
+            <SectionPanel
+              title={selectedRole.name}
+              subtitle={t('matrixSubtitle')}
+              className="role-detail-panel"
+              actions={
+                <span className="role-permission-count">
+                  {selectedRole.permissions.length} / {permissionsQuery.data?.length ?? 0}
+                </span>
+              }
+            >
+              <div className="role-permission-toolbar">
+                <InputText
+                  className="auran-prime-field"
+                  aria-label={t('permissionSearch')}
+                  value={permissionSearch}
+                  placeholder={t('permissionSearch')}
+                  onChange={(event) => setPermissionSearch(event.target.value)}
+                />
+                <div className="role-group-filters" aria-label={t('permissionGroups')}>
+                  {['all', ...roleGroups].map((group) => (
+                    <button
+                      className={permissionGroup === group ? 'active' : ''}
+                      type="button"
+                      key={group}
+                      aria-pressed={permissionGroup === group}
+                      onClick={() => setPermissionGroup(group)}
+                    >
+                      {group === 'all'
+                        ? t('allGroups')
+                        : t(`permissionGroup${group}`, { defaultValue: group })}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="role-permission-list">
+                {visiblePermissions.map((permission) => {
+                  const granted = selectedRole.permissions.includes(permission.key)
+                  return (
+                    <div className="role-permission" key={permission.key}>
+                      <div>
+                        <strong>
+                          {roleDescriptions.get(permission.key) ?? permission.key}
+                        </strong>
+                        <small className="mono">{permission.key}</small>
+                      </div>
+                      <span>
+                        {t(`permissionGroup${permission.group}`, {
+                          defaultValue: permission.group,
+                        })}
+                      </span>
+                      <span className={`role-grant ${granted ? 'granted' : ''}`}>
+                        {granted ? t('granted') : t('notGranted')}
+                      </span>
+                    </div>
+                  )
+                })}
+                {visiblePermissions.length === 0 && (
+                  <p className="state">{t('noPermissions')}</p>
+                )}
+              </div>
+            </SectionPanel>
           )}
-        </section>
+        </div>
       )}
     </main>
   )

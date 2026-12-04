@@ -1,3 +1,6 @@
+import { InputText } from 'primereact/inputtext'
+import { DateField } from '../../components/shared/fields/DateField'
+import { InputTextarea } from 'primereact/inputtextarea'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,7 +45,8 @@ export function FollowUpCreatePanel({ visitId }: { visitId: string }) {
       <div className="follow-up-create">
         <label className="full-width">
           <span>{t('recommendation')}</span>
-          <textarea
+          <InputTextarea
+            className="auran-prime-field"
             rows={3}
             value={recommendation}
             onChange={(event) => setRecommendation(event.target.value)}
@@ -52,19 +56,20 @@ export function FollowUpCreatePanel({ visitId }: { visitId: string }) {
 
         <label>
           <span>{t('recommendedDate')}</span>
-          <input
-            type="date"
+          <DateField
+            ariaLabel={t('recommendedDate')}
             value={recommendedDate}
-            onChange={(event) => setRecommendedDate(event.target.value)}
+            onChange={setRecommendedDate}
           />
         </label>
 
         <label>
           <span>{t('orAfterDays')}</span>
-          <input
+          <InputText
+            className="auran-prime-field"
             type="number"
             min="1"
-            value={afterDays}
+            value={String(afterDays)}
             onChange={(event) => setAfterDays(event.target.value)}
             placeholder={t('daysExample')}
           />

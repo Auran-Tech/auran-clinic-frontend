@@ -1,3 +1,6 @@
+import { SelectField } from '../../components/shared/fields/SelectField'
+import { CheckboxField } from '../../components/shared/fields/CheckboxField'
+import { InputText } from 'primereact/inputtext'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -66,7 +69,8 @@ export function DocumentationPolicyPanel() {
       <div className="settings-grid">
         <label>
           <span>{t('specialtyCode')}</span>
-          <input
+          <InputText
+            className="auran-prime-field"
             value={specialtyCode}
             maxLength={64}
             onChange={(event) => {
@@ -91,8 +95,7 @@ export function DocumentationPolicyPanel() {
       <div className="settings-grid">
         {DOCUMENTATION_FIELDS.map((field) => (
           <label key={field.key} className="inline-toggle">
-            <input
-              type="checkbox"
+            <CheckboxField
               checked={requiredFields.includes(field.key)}
               disabled={!canManage || !validCode || policyQuery.isFetching}
               onChange={(event) =>
@@ -137,7 +140,7 @@ export function DocumentationPolicyPanel() {
             <div className="settings-grid">
               <label>
                 <span>{t('assignDoctor')}</span>
-                <select
+                <SelectField
                   value={doctorId}
                   onChange={(event) => setDoctorId(event.target.value)}
                 >
@@ -147,7 +150,7 @@ export function DocumentationPolicyPanel() {
                       {doctor.fullName}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <div className="actions">
                 <button

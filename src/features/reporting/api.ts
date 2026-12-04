@@ -3,12 +3,30 @@ import { api } from '../../lib/api'
 import type { BaseResponse } from '../../types/api'
 import type {
   DashboardSummary,
+  DashboardTrendPeriod,
   VisitReport,
   VisitReportQuery,
 } from './types'
 
-export async function getDashboardSummary() {
-  const response = await api.get<BaseResponse<DashboardSummary>>('/reporting/dashboard')
+export async function getReportBranding() {
+  const response = await api.get<
+    BaseResponse<{
+      clinicName: string
+      logoUrl: string | null
+      timeZoneId: string | null
+    }>
+  >('/reporting/branding')
+  return requireData(response.data, 'Unable to load report branding.')
+}
+
+export async function getDashboardSummary(
+  period: DashboardTrendPeriod = 'Week',
+  fromDate?: string,
+  toDate?: string,
+) {
+  const response = await api.get<BaseResponse<DashboardSummary>>('/reporting/dashboard', {
+    params: { period, fromDate, toDate },
+  })
   return requireData(response.data, 'Unable to load dashboard.')
 }
 
@@ -51,9 +69,8 @@ export async function exportVisitReportXlsx(query: VisitReportQuery) {
   const to = query.toDate?.replaceAll('-', '') ?? 'all'
   // Browsers may hide Content-Disposition unless CORS exposes it.
   const fallbackName = `auran-visits-${from}-${to}.xlsx`
-  const fileName = suggested && /^[a-zA-Z0-9._-]+\.xlsx$/.test(suggested)
-    ? suggested
-    : fallbackName
+  const fileName =
+    suggested && /^[a-zA-Z0-9._-]+\.xlsx$/.test(suggested) ? suggested : fallbackName
 
   const url = URL.createObjectURL(response.data)
   try {
@@ -61,7 +78,11 @@ export async function exportVisitReportXlsx(query: VisitReportQuery) {
     anchor.href = url
     anchor.download = fileName
     document.body.appendChild(anchor)
-    try { anchor.click() } finally { anchor.remove() }
+    try {
+      anchor.click()
+    } finally {
+      anchor.remove()
+    }
   } finally {
     URL.revokeObjectURL(url)
   }

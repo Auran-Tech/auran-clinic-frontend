@@ -1,7 +1,7 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListFilter } from 'lucide-react'
-import { Dialog } from 'primereact/dialog'
 
 interface ReportFilterDialogProps {
   children: ReactNode
@@ -40,11 +40,10 @@ export function ReportFilterDialog({
           {count > 0 ? ` (${count})` : ''}
         </button>
       </div>
-      <Dialog
+      <FilterDialog
         header={t('filters')}
         visible={open}
         onHide={onHide}
-        className="report-filter-dialog"
         modal
         dismissableMask
       >
@@ -69,7 +68,7 @@ export function ReportFilterDialog({
             </button>
           </div>
         </div>
-      </Dialog>
+      </FilterDialog>
     </>
   )
 }

@@ -58,7 +58,7 @@
 
 .pending-heading-row h1 {
   margin: 0 0 5px;
-  font-size: clamp(1.4rem, 1.6vw, 1.75rem);
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
 }
 
 .pending-heading-row p {
@@ -71,32 +71,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-}
-
-.pending-list {
-  padding: 12px;
-}
-
-.pending-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 56px;
-  padding: 8px 10px;
-  border: 1px solid var(--auran-border);
-  border-radius: 16px;
-}
-
-.pending-toolbar h2 {
-  margin: 0 0 3px;
-  color: var(--auran-text);
-  font-size: 0.9rem;
-}
-
-.pending-toolbar small {
-  color: var(--auran-muted);
-  font-size: 0.72rem;
 }
 
 .pending-filter-actions .button,
@@ -122,10 +96,6 @@
   padding: 28px 12px;
   color: var(--auran-muted);
   text-align: center;
-}
-
-.pending-table-wrap {
-  margin-top: 10px;
 }
 
 .pending-table {

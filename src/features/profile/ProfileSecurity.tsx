@@ -1,3 +1,4 @@
+import { InputText } from 'primereact/inputtext'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -165,7 +166,8 @@ export function ProfileSecurity() {
               <form onSubmit={submitPassword}>
                 <label>
                   <span>{t('currentPassword')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     autoFocus
                     autoComplete="current-password"
                     required
@@ -176,7 +178,8 @@ export function ProfileSecurity() {
                 </label>
                 <label>
                   <span>{t('newPassword')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     autoComplete="new-password"
                     minLength={8}
                     required
@@ -187,7 +190,8 @@ export function ProfileSecurity() {
                 </label>
                 <label>
                   <span>{t('confirmPassword')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     autoComplete="new-password"
                     minLength={8}
                     required

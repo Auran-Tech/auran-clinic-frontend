@@ -1,172 +1,481 @@
-.report-selector {
+.reports-page {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0;
+  align-content: start;
+  gap: 14px;
 }
 
-.report-selector button {
+.reports-page .page-header {
+  margin-bottom: 0;
+}
+
+.reports-list {
+  display: grid;
+  gap: 10px;
+}
+
+.reports-list-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 14px;
+  gap: 15px;
+  width: 100%;
+  min-height: 88px;
+  padding: 17px 19px;
   border: 1px solid var(--auran-border);
-  border-radius: 13px;
-  background: var(--auran-surface);
+  border-radius: 16px;
   color: var(--auran-text);
-  font: inherit;
-  font-weight: 700;
-  text-align: start;
+  background: var(--auran-surface);
   cursor: pointer;
+  font: inherit;
+  text-align: start;
   transition:
-    border-color 150ms ease,
-    transform 150ms ease;
+    border-color 0.18s ease,
+    transform 0.18s ease;
 }
 
-.report-selector button:hover,
-.report-selector button.is-active {
+.reports-list-item:hover {
   border-color: var(--auran-blue);
   transform: translateY(-2px);
 }
 
-.report-selector button.is-active {
-  background: var(--auran-surface-soft);
-}
-
-.report-selector button:focus-visible {
+.reports-list-item:focus-visible {
   outline: 2px solid var(--auran-blue);
   outline-offset: 2px;
 }
 
-.report-selector svg {
-  flex: 0 0 auto;
-  color: var(--auran-blue);
-}
-
-.report-filters {
+.reports-list-icon {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 20px;
+  flex: 0 0 48px;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--auran-blue) 35%, var(--auran-border));
+  border-radius: 13px;
+  color: var(--auran-blue);
+  background: color-mix(in srgb, var(--auran-blue) 11%, var(--auran-surface));
 }
 
-.report-filter-toolbar {
-  display: flex;
-  justify-content: flex-end;
+.reports-list-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+
+.reports-list-copy strong {
+  font-size: 0.92rem;
+}
+
+.reports-list-copy small {
+  color: var(--auran-muted);
+  font-size: 0.77rem;
+  line-height: 1.4;
+}
+
+.reports-list-action {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--auran-border);
+  border-radius: 9px;
+  color: var(--auran-text);
+  background: var(--auran-surface-soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.report-filter-dialog {
-  width: min(460px, calc(100vw - 24px));
+.report-workflow-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.report-filter-dialog .report-filters label {
+.report-workflow-fields label {
   display: grid;
   gap: 6px;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-.report-filter-dialog .report-filters {
-  grid-template-columns: minmax(0, 1fr);
-  margin-bottom: 0;
-}
-
-.report-filter-dialog .auran-prime-field {
+.report-workflow-fields .auran-prime-field {
   width: 100%;
 }
 
-.report-filter-actions {
+.report-workflow-fields .field-error,
+.report-workflow-actions {
+  grid-column: 1 / -1;
+}
+
+.report-workflow-actions {
+  display: flex;
+  align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.report-count {
-  margin-bottom: 12px;
+.report-workflow-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.report-text-cell {
-  min-width: 220px;
-  max-width: 360px;
-  white-space: normal;
+.report-preview-dialog {
+  width: min(1280px, calc(100vw - 24px));
+  max-height: min(92vh, 1000px);
 }
 
-@media (max-width: 1000px) {
-  .report-selector {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.report-preview-content {
+  display: grid;
+  gap: 14px;
+}
 
-  .report-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.report-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-preview-toolbar > span {
+  color: var(--auran-muted);
+  font-size: 0.77rem;
+  white-space: nowrap;
+}
+
+.report-preview-table-wrap {
+  max-height: 65vh;
+  overflow: auto;
+  border: 1px solid var(--auran-border);
+  border-radius: 12px;
+}
+
+.report-preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.77rem;
+}
+
+.report-preview-table th,
+.report-preview-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--auran-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.report-preview-table th {
+  position: sticky;
+  top: 0;
+  color: var(--auran-muted);
+  background: var(--auran-surface-soft);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.report-preview-table tbody tr:hover {
+  background: var(--auran-surface-soft);
+}
+
+.report-preview-table a {
+  color: var(--auran-blue);
+}
+
+.report-document {
+  display: grid;
+  gap: 16px;
+}
+
+.report-document-header {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr) minmax(120px, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--auran-border);
+  border-radius: 12px;
+  background: var(--auran-surface-soft);
+  direction: rtl;
+}
+
+.report-auran-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  color: var(--auran-blue);
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-align: right;
+}
+
+.report-auran-logo span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: #fff;
+  background: #4c8dff;
+  font-size: 0.88rem;
+  letter-spacing: 0;
+}
+
+.report-document-title {
+  text-align: center;
+}
+
+.report-document-title h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.report-document-title p {
+  margin: 0;
+  color: var(--auran-muted);
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+
+.report-clinic-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.8rem;
+  text-align: left;
+  direction: ltr;
+}
+
+.report-clinic-logo img {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+}
+
+.report-clinic-logo span {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  color: var(--auran-blue);
+  background: color-mix(in srgb, var(--auran-blue) 12%, var(--auran-surface));
+  font-size: 1.2rem;
+}
+
+.report-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.report-statistics .auran-kpi-card[aria-pressed='true'] {
+  outline: 2px solid var(--auran-blue);
+  outline-offset: 1px;
+}
+
+.report-print-table {
+  display: none;
 }
 
 @media (max-width: 620px) {
-  .report-selector {
-    grid-template-columns: minmax(0, 1fr);
+  .report-document-header {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
   }
 
-  .report-filters {
-    grid-template-columns: minmax(0, 1fr);
+  .report-auran-logo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .report-clinic-logo {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .report-clinic-logo strong {
+    display: none;
+  }
+
+  .report-document-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .report-statistics {
+    grid-template-columns: 1fr;
+  }
+
+  .report-statistics .auran-kpi-card {
+    min-height: 82px;
+  }
+
+  .reports-list-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .reports-list-action {
+    margin-inline-start: 63px;
+  }
+
+  .report-workflow-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .report-preview-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .report-preview-toolbar .report-workflow-actions {
+    justify-content: flex-start;
   }
 }
 
-/* Report printing is an explicit, Reports_Export-gated user action.
-   Keep navigation, KPIs and interactive filters out of clinical printouts. */
-.report-print-context {
-  display: none;
-}
 @media print {
-  .report-selector {
-    display: none !important;
+  @page {
+    size: A4 landscape;
+    margin: 0;
   }
-  .print-report,
-  .print-report * {
+
+  html,
+  body {
+    margin: 0 !important;
+    color: #17233a !important;
+    background: white !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .report-preview-dialog,
+  .report-preview-dialog * {
     visibility: visible !important;
   }
-  .print-report {
-    position: absolute;
-    inset: 0 auto auto 0;
+
+  .report-preview-dialog {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
     width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    padding: 12mm !important;
+    max-height: none !important;
+    border: 0 !important;
+    color: #17233a !important;
+    background: #fff !important;
     box-shadow: none !important;
-    border: none !important;
   }
-  .print-report .print-actions,
-  .print-report .print-actions *,
-  .print-report .report-filter-toolbar,
-  .print-report .report-filters,
-  .print-report .report-filters * {
+
+  .report-preview-dialog .p-dialog-content {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .report-preview-toolbar,
+  .report-preview-dialog .p-dialog-header,
+  .report-preview-dialog .p-dialog-header-icons,
+  .report-preview-table-wrap {
     display: none !important;
   }
-  .report-print-context {
-    display: block !important;
-    font-size: 10pt;
-    margin-bottom: 12px;
+
+  .report-document > .report-document-header,
+  .report-document > .report-statistics {
+    display: none !important;
   }
-  .print-report .table-wrap {
-    overflow: visible !important;
+
+  .report-print-brand-row th {
+    padding: 0 0 5mm !important;
+    border: 0 !important;
+    background: #fff !important;
   }
-  .print-report table {
+
+  .report-print-brand-row .report-document-header {
+    margin-bottom: 3mm;
+  }
+
+  .report-print-statistics {
+    display: flex;
+    gap: 4mm;
+    color: #17233a !important;
+    font-size: 8pt;
+  }
+
+  .report-print-statistics span {
+    flex: 1;
+    padding: 3mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 2mm;
+    color: #17233a !important;
+    background: #fff !important;
+    text-align: start;
+  }
+
+  .report-print-statistics strong {
+    color: #17233a !important;
+  }
+
+  .report-document-header {
+    border-color: #cbd5e1;
+    color: #17233a !important;
+    background: #f8fafc;
+  }
+
+  .report-document-title h2,
+  .report-clinic-logo strong,
+  .report-statistics .auran-kpi-card small,
+  .report-statistics .auran-kpi-card strong,
+  .report-statistics .auran-kpi-card span {
+    color: #17233a !important;
+  }
+
+  .report-document-title p {
+    color: #475569 !important;
+  }
+
+  .report-statistics .auran-kpi-card {
+    border-color: #cbd5e1;
+    color: #17233a;
+    background: white;
+    box-shadow: none;
+  }
+
+  .report-print-table {
+    display: table;
     width: 100%;
+    border-collapse: collapse;
+    color: #17233a !important;
+    background: #fff !important;
     font-size: 9pt;
   }
-  .print-report th,
-  .print-report td {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    padding: 6px;
+
+  .report-print-table th,
+  .report-print-table td {
+    padding: 6pt;
+    border-bottom: 1px solid #d5deea;
+    color: #17233a !important;
+    background: #fff !important;
+    text-align: start;
   }
-  .print-report tr {
+
+  .report-print-table th {
+    color: #17233a !important;
+    background: #edf3fb;
+  }
+
+  .report-print-table tr {
     break-inside: avoid;
   }
-  .print-report thead {
+
+  .report-print-table thead {
     display: table-header-group;
   }
-}
-.reporting-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
 }

@@ -26,11 +26,17 @@ test('profile settings save details, photo and preferences through the real API'
   await page.getByRole('link', { name: 'Profile settings' }).click()
   await expect(page).toHaveURL(/\/profile$/)
   await expect(page.getByRole('heading', { name: 'Profile settings' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible()
+  await expect(page.locator('.profile-photo-upload')).toContainText('Change photo')
   await expect(page.locator('.topbar-account')).not.toHaveAttribute('open')
 
-  await page.getByRole('combobox', { name: 'Language' }).selectOption('ar')
-  await page.getByRole('combobox', { name: 'Theme' }).selectOption('light')
+  await page
+    .locator('label')
+    .filter({ hasText: 'Language' })
+    .locator('.p-dropdown')
+    .click()
+  await page.locator('.p-dropdown-panel').getByRole('option', { name: 'Arabic' }).click()
+  await page.locator('label').filter({ hasText: 'Theme' }).locator('.p-dropdown').click()
+  await page.locator('.p-dropdown-panel').getByRole('option', { name: 'Light' }).click()
   await page.locator('input[type="file"]').setInputFiles({
     name: 'profile.png',
     mimeType: 'image/png',
@@ -49,8 +55,10 @@ test('profile settings save details, photo and preferences through the real API'
   await expect(page.getByRole('heading', { name: 'إعدادات الملف الشخصي' })).toBeVisible()
   await expect(page.locator('.profile-avatar img')).toBeVisible()
 
-  await page.getByRole('combobox', { name: 'اللغة' }).selectOption('en')
-  await page.getByRole('combobox', { name: 'المظهر' }).selectOption('dark')
+  await page.locator('label').filter({ hasText: 'اللغة' }).locator('.p-dropdown').click()
+  await page.locator('.p-dropdown-panel').getByRole('option', { name: 'الإنجليزية' }).click()
+  await page.locator('label').filter({ hasText: 'المظهر' }).locator('.p-dropdown').click()
+  await page.locator('.p-dropdown-panel').getByRole('option', { name: 'داكن' }).click()
   await page.getByRole('button', { name: 'حفظ', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')

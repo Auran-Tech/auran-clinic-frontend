@@ -1,20 +1,22 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import './PatientsPage.css'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ListFilter, Pencil, Plus, UserRound } from 'lucide-react'
-import { Dialog } from 'primereact/dialog'
 import { Dropdown } from 'primereact/dropdown'
 import { InputText } from 'primereact/inputtext'
 import {
   DataTable,
   TablePagination,
   type DataTableColumn,
-} from '../../components/ui/DataTable'
+} from '../../components/shared/tables/DataTable'
 import { useAuth } from '../auth/AuthContext'
 import { getPatients } from './api'
 import { PatientRegistrationDialog } from './PatientRegistrationDialog'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
+import { SectionPanel } from '../../components/shared/layout/SectionPanel'
 import type { PatientQuery } from './types'
 import {
   PATIENT_GENDER,
@@ -34,9 +36,16 @@ export function PatientsPage() {
   const auth = useAuth()
   const [searchParams] = useSearchParams()
   const routeSearch = searchParams.get('search') ?? ''
+  const requestedGender = searchParams.get('gender')
+  const routeGender: PatientFilters['gender'] =
+    requestedGender === PATIENT_GENDER.female ||
+    requestedGender === PATIENT_GENDER.male ||
+    requestedGender === PATIENT_GENDER.unspecified
+      ? requestedGender
+      : ''
   const [filters, setFilters] = useState<PatientFilters>({
     search: routeSearch,
-    gender: '',
+    gender: routeGender,
     sort: PATIENT_SORT_CHOICE.nameAsc,
   })
   const [draft, setDraft] = useState<PatientFilters>(filters)
@@ -46,10 +55,10 @@ export function PatientsPage() {
   const [showRegistration, setShowRegistration] = useState(false)
 
   useEffect(() => {
-    setFilters((current) => ({ ...current, search: routeSearch }))
-    setDraft((current) => ({ ...current, search: routeSearch }))
+    setFilters((current) => ({ ...current, search: routeSearch, gender: routeGender }))
+    setDraft((current) => ({ ...current, search: routeSearch, gender: routeGender }))
     setPage(1)
-  }, [routeSearch])
+  }, [routeSearch, routeGender])
 
   const patientsQuery = useQuery({
     queryKey: ['patients', filters, page, pageSize],
@@ -141,20 +150,13 @@ export function PatientsPage() {
   ]
 
   return (
-    <main className="page-shell patients-page">
-      <header className="patients-header">
-        <div className="patients-breadcrumb">
-          <span>{t('clinic')}</span>
-          <span aria-hidden="true">·</span>
-          <strong>{t('title')}</strong>
-        </div>
-
-        <div className="patients-heading-row">
-          <div>
-            <h1>{t('title')}</h1>
-            <p>{t('subtitle')}</p>
-          </div>
-          {auth.hasPermission('Patient_Create') && (
+    <main className="page-shell auran-workspace-page patients-page">
+      <PageHeader
+        eyebrow={t('clinic')}
+        title={t('title')}
+        subtitle={t('subtitle')}
+        actions={
+          auth.hasPermission('Patient_Create') && (
             <button
               className="button primary patients-register-button"
               type="button"
@@ -163,15 +165,14 @@ export function PatientsPage() {
               <Plus size={15} aria-hidden="true" />
               {t('register')}
             </button>
-          )}
-        </div>
-      </header>
+          )
+        }
+      />
 
-      <section className="patients-card" aria-label={t('title')}>
-        <div className="patients-toolbar">
-          <span className="patients-count">
-            {t('totalPatients', { count: totalCount })}
-          </span>
+      <SectionPanel
+        title={t('title')}
+        className="patients-card"
+        actions={
           <div className="patients-filter-actions">
             <button
               type="button"
@@ -197,8 +198,8 @@ export function PatientsPage() {
               {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
             </button>
           </div>
-        </div>
-
+        }
+      >
         {patientsQuery.isLoading && <p className="patients-state">{t('loading')}</p>}
         {patientsQuery.isError && (
           <div className="patients-state" role="alert">
@@ -287,15 +288,14 @@ export function PatientsPage() {
             }}
           />
         )}
-      </section>
+      </SectionPanel>
 
-      <Dialog
+      <FilterDialog
         header={t('filters')}
         visible={showFilters}
         modal
         draggable={false}
         resizable={false}
-        className="auran-filter-dialog"
         onHide={() => setShowFilters(false)}
         footer={
           <div className="auran-filter-footer">
@@ -362,7 +362,7 @@ export function PatientsPage() {
             />
           </label>
         </div>
-      </Dialog>
+      </FilterDialog>
 
       {showRegistration && (
         <PatientRegistrationDialog onClose={() => setShowRegistration(false)} />

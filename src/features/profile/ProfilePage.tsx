@@ -1,5 +1,8 @@
+import { SelectField } from '../../components/shared/fields/SelectField'
+import { InputText } from 'primereact/inputtext'
+import { FileUpload } from 'primereact/fileupload'
 import './profile.css'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
@@ -8,6 +11,7 @@ import { getProfile, updateProfile, uploadProfilePhoto } from './api'
 import { ProfileSecurity } from './ProfileSecurity'
 import { useProfilePhoto } from './useProfilePhoto'
 import type { AppLanguage } from '../../lib/preferences'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
 
 export function ProfilePage() {
   const auth = useAuth()
@@ -15,7 +19,6 @@ export function ProfilePage() {
   const { theme, setTheme } = useTheme()
   const { t, i18n } = useTranslation('profile')
   const user = auth.session!.user
-  const fileInput = useRef<HTMLInputElement>(null)
   const { url: savedPhotoUrl } = useProfilePhoto(user.userId)
   const profileQuery = useQuery({
     queryKey: ['profile', user.userId],
@@ -133,13 +136,8 @@ export function ProfilePage() {
   }
 
   return (
-    <main className="page-shell profile-page">
-      <header className="page-header">
-        <div>
-          <h1>{t('title')}</h1>
-          <p className="muted">{t('subtitle')}</p>
-        </div>
-      </header>
+    <main className="page-shell auran-workspace-page profile-page">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
 
       {profileQuery.isLoading && <p className="state">{t('loading')}</p>}
       {profileQuery.isError && <p className="state error">{t('loadError')}</p>}
@@ -161,20 +159,14 @@ export function ProfilePage() {
                 : profileQuery.data.roles.join(', ') || t('staff')}
             </span>
             <p className="muted">{email || profileQuery.data.email}</p>
-            <input
-              ref={fileInput}
+            <FileUpload
+              mode="basic"
+              name="profilePhoto"
               accept="image/jpeg,image/png,image/webp"
-              className="profile-photo-input"
-              type="file"
-              onChange={(event) => selectPhoto(event.target.files?.[0])}
+              className="profile-photo-upload"
+              chooseLabel={t('changePhoto')}
+              onSelect={(event) => selectPhoto(event.files[0])}
             />
-            <button
-              className="button secondary profile-photo-button"
-              type="button"
-              onClick={() => fileInput.current?.click()}
-            >
-              {t('changePhoto')}
-            </button>
             {photoError && <p className="profile-error">{t('photoError')}</p>}
           </aside>
 
@@ -184,7 +176,8 @@ export function ProfilePage() {
               <div className="profile-fields">
                 <label>
                   <span>{t('name')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     autoComplete="name"
                     maxLength={200}
                     required
@@ -194,7 +187,8 @@ export function ProfilePage() {
                 </label>
                 <label>
                   <span>{t('email')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     autoComplete="email"
                     maxLength={256}
                     required
@@ -205,23 +199,23 @@ export function ProfilePage() {
                 </label>
                 <label>
                   <span>{t('language')}</span>
-                  <select
+                  <SelectField
                     value={language}
                     onChange={(event) => setLanguage(event.target.value as AppLanguage)}
                   >
                     <option value="ar">{t('arabic')}</option>
                     <option value="en">{t('english')}</option>
-                  </select>
+                  </SelectField>
                 </label>
                 <label>
                   <span>{t('theme')}</span>
-                  <select
+                  <SelectField
                     value={selectedTheme}
                     onChange={(event) => setSelectedTheme(event.target.value as Theme)}
                   >
                     <option value="dark">{t('dark')}</option>
                     <option value="light">{t('light')}</option>
-                  </select>
+                  </SelectField>
                 </label>
               </div>
 

@@ -8,7 +8,6 @@ import {
   Building2,
   ChartNoAxesColumn,
   ChevronDown,
-  ClipboardList,
   Clock3,
   FileText,
   LayoutDashboard,
@@ -50,7 +49,6 @@ const navIcons = {
   employees: UserRoundPlus,
   roles: ShieldCheck,
   settings: Settings,
-  audit: ClipboardList,
 }
 const sections: {
   title: 'workspace' | 'clinical' | 'management' | 'system'
@@ -119,7 +117,6 @@ const sections: {
         permission: 'Settings_View',
         icon: 'settings',
       },
-      { to: '/audit', label: 'audit', permission: 'Audit_View', icon: 'audit' },
     ],
   },
 ]

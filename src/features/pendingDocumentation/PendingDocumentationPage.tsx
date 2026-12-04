@@ -1,11 +1,11 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import './pendingDocumentation.css'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Dialog } from 'primereact/dialog'
 import { Dropdown } from 'primereact/dropdown'
-import { InputText } from 'primereact/inputtext'
 import {
   ClipboardPenLine,
   FileClock,
@@ -14,12 +14,14 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react'
-import { KpiCard } from '../../components/ui/KpiCard'
+import { KpiCard } from '../../components/shared/kpi/KpiCard'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
+import { SectionPanel } from '../../components/shared/layout/SectionPanel'
 import {
   DataTable,
   TablePagination,
   type DataTableColumn,
-} from '../../components/ui/DataTable'
+} from '../../components/shared/tables/DataTable'
 import { useAuth } from '../auth/AuthContext'
 import { PendingDocumentationEditor } from './PendingDocumentationEditor'
 import { getPendingDocumentation } from './api'
@@ -28,15 +30,28 @@ import type { PendingDocumentation } from './types'
 type SortField = 'patientName' | 'doctorName' | 'documentationStatus' | 'entryAtUtc'
 
 interface Filters {
-  search: string
+  patientId: string
   doctorId: string
   documentationStatus: string
+  exitedOnly: boolean
 }
 
 const emptyFilters: Filters = {
-  search: '',
+  patientId: '',
   doctorId: '',
   documentationStatus: '',
+  exitedOnly: false,
+}
+
+function filtersFromRoute(params: URLSearchParams): Filters {
+  const requestedStatus = params.get('documentationStatus')
+  return {
+    patientId: params.get('patientId') ?? '',
+    doctorId: params.get('doctorId') ?? '',
+    documentationStatus:
+      requestedStatus === 'Draft' || requestedStatus === 'Pending' ? requestedStatus : '',
+    exitedOnly: params.get('exitedOnly') === 'true',
+  }
 }
 
 export function PendingDocumentationPage() {
@@ -44,9 +59,11 @@ export function PendingDocumentationPage() {
   const auth = useAuth()
   const isSuperUser = Boolean(auth.session?.user.isSuperUser)
   const canView = auth.hasPermission('Visit_View')
+  const [searchParams] = useSearchParams()
+  const routeKey = searchParams.toString()
   const [selected, setSelected] = useState<PendingDocumentation | null>(null)
-  const [filters, setFilters] = useState<Filters>(emptyFilters)
-  const [draft, setDraft] = useState<Filters>(emptyFilters)
+  const [filters, setFilters] = useState<Filters>(() => filtersFromRoute(searchParams))
+  const [draft, setDraft] = useState<Filters>(() => filtersFromRoute(searchParams))
   const [showFilters, setShowFilters] = useState(false)
   const [sort, setSort] = useState<{ field: SortField; descending: boolean }>({
     field: 'entryAtUtc',
@@ -54,6 +71,12 @@ export function PendingDocumentationPage() {
   })
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
+  useEffect(() => {
+    const next = filtersFromRoute(new URLSearchParams(routeKey))
+    setFilters(next)
+    setDraft(next)
+    setPage(1)
+  }, [routeKey])
   const query = useQuery({
     queryKey: ['pending-documentation', isSuperUser],
     queryFn: () => getPendingDocumentation(!isSuperUser),
@@ -78,9 +101,23 @@ export function PendingDocumentationPage() {
     exited: items.filter((item) => Boolean(item.exitAtUtc)).length,
   }
   const activeFilterCount =
-    Number(Boolean(filters.search.trim())) +
+    Number(Boolean(filters.patientId)) +
     Number(Boolean(filters.doctorId)) +
-    Number(Boolean(filters.documentationStatus))
+    Number(Boolean(filters.documentationStatus)) +
+    Number(filters.exitedOnly)
+  const patients = [
+    { label: t('allPatients'), value: '' },
+    ...Array.from(
+      new Map(
+        items.map((item) => [
+          item.patientId,
+          `${item.patientName} · ${item.patientNumber}`,
+        ]),
+      ).entries(),
+    )
+      .map(([value, label]) => ({ label, value }))
+      .sort((left, right) => left.label.localeCompare(right.label, i18n.language)),
+  ]
   const doctors = [
     { label: t('allDoctors'), value: '' },
     ...Array.from(
@@ -89,17 +126,14 @@ export function PendingDocumentationPage() {
       .map(([value, label]) => ({ label, value }))
       .sort((left, right) => left.label.localeCompare(right.label, i18n.language)),
   ]
-  const search = filters.search.trim().toLocaleLowerCase()
   const visible = items
     .filter(
       (item) =>
         (!filters.doctorId || item.doctorId === filters.doctorId) &&
+        (!filters.patientId || item.patientId === filters.patientId) &&
         (!filters.documentationStatus ||
           item.documentationStatus === filters.documentationStatus) &&
-        (!search ||
-          `${item.patientName} ${item.patientNumber} ${item.doctorName}`
-            .toLocaleLowerCase()
-            .includes(search)),
+        (!filters.exitedOnly || Boolean(item.exitAtUtc)),
     )
     .sort((left, right) => {
       const comparison = left[sort.field].localeCompare(right[sort.field], i18n.language)
@@ -171,18 +205,8 @@ export function PendingDocumentationPage() {
   }
 
   return (
-    <main className="page-shell pending-page">
-      <header className="pending-header">
-        <div className="pending-breadcrumb">
-          <span>{t('eyebrow')}</span>
-          <span aria-hidden="true">·</span>
-          <strong>{t('title')}</strong>
-        </div>
-        <div className="pending-heading-row">
-          <h1>{t('title')}</h1>
-          <p>{t('subtitle')}</p>
-        </div>
-      </header>
+    <main className="page-shell auran-workspace-page pending-page">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
 
       <section
         className="pending-summary"
@@ -195,44 +219,54 @@ export function PendingDocumentationPage() {
             value: counts.total,
             icon: ClipboardPenLine,
             tone: 'blue',
+            selected: activeFilterCount === 0,
+            onClick: () => setFilters(emptyFilters),
           },
           {
             label: t('draftNotes'),
             value: counts.draft,
             icon: FilePenLine,
             tone: 'amber',
+            selected: filters.documentationStatus === 'Draft',
+            onClick: () => setFilters({ ...emptyFilters, documentationStatus: 'Draft' }),
           },
           {
             label: t('pendingNotes'),
             value: counts.pending,
             icon: FileClock,
             tone: 'violet',
+            selected: filters.documentationStatus === 'Pending',
+            onClick: () =>
+              setFilters({ ...emptyFilters, documentationStatus: 'Pending' }),
           },
           {
             label: t('exitedVisits'),
             value: counts.exited,
             icon: UsersRound,
             tone: 'teal',
+            selected: filters.exitedOnly,
+            onClick: () => setFilters({ ...emptyFilters, exitedOnly: true }),
           },
-        ].map(({ label, value, icon, tone }) => (
+        ].map(({ label, value, icon, tone, selected, onClick }) => (
           <KpiCard
             key={label}
             label={label}
             value={query.data ? value : '—'}
             icon={icon}
             tone={tone as 'blue' | 'amber' | 'violet' | 'teal'}
+            onClick={() => {
+              onClick()
+              setPage(1)
+            }}
+            pressed={selected}
           />
         ))}
       </section>
 
-      <section className="pending-list" aria-label={t('outstandingVisits')}>
-        <div className="pending-toolbar">
-          <div>
-            <h2>{t('outstandingVisits')}</h2>
-            <small>
-              {t('showingCount', { visible: visible.length, total: items.length })}
-            </small>
-          </div>
+      <SectionPanel
+        title={t('outstandingVisits')}
+        className="pending-list"
+        actions={
           <div className="pending-filter-actions">
             <button
               type="button"
@@ -260,8 +294,8 @@ export function PendingDocumentationPage() {
               )}
             </button>
           </div>
-        </div>
-
+        }
+      >
         {query.isLoading && (
           <p className="pending-state" role="status">
             {t('loading')}
@@ -364,7 +398,7 @@ export function PendingDocumentationPage() {
             />
           </>
         )}
-      </section>
+      </SectionPanel>
 
       <Dialog
         header={
@@ -386,13 +420,12 @@ export function PendingDocumentationPage() {
         )}
       </Dialog>
 
-      <Dialog
+      <FilterDialog
         header={t('filters')}
         visible={showFilters}
         modal
         draggable={false}
         resizable={false}
-        className="auran-filter-dialog"
         onHide={() => setShowFilters(false)}
         footer={
           <div className="auran-filter-footer">
@@ -418,14 +451,19 @@ export function PendingDocumentationPage() {
         }
       >
         <div className="auran-filter-fields">
-          <label htmlFor="pending-filter-search">
-            {t('search')}
-            <InputText
-              id="pending-filter-search"
+          <label htmlFor="pending-filter-patient">
+            {t('patient')}
+            <Dropdown
+              inputId="pending-filter-patient"
               className="auran-prime-field"
-              value={draft.search}
+              panelClassName="auran-prime-panel"
+              value={draft.patientId}
+              options={patients}
+              optionLabel="label"
+              optionValue="value"
+              filter
               onChange={(event) =>
-                setDraft((current) => ({ ...current, search: event.target.value }))
+                setDraft((current) => ({ ...current, patientId: event.value as string }))
               }
             />
           </label>
@@ -471,7 +509,7 @@ export function PendingDocumentationPage() {
             />
           </label>
         </div>
-      </Dialog>
+      </FilterDialog>
     </main>
   )
 }

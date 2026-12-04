@@ -55,19 +55,39 @@ html[data-theme='light'] .settings-save-bar {
   gap: 14px;
 }
 
+.settings-page .panel {
+  padding: 16px;
+  margin-bottom: 0;
+  border-color: var(--auran-border);
+  border-radius: 19px;
+  background: var(--auran-surface);
+  box-shadow: none;
+}
+
+.settings-page .panel-heading {
+  min-height: 48px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--auran-border);
+}
+
+.settings-page .panel-heading h2 {
+  font-size: 1rem;
+}
+
 .settings-page .page-header {
   margin-bottom: 0;
 }
 
 .settings-page h1 {
-  font-size: clamp(1.4rem, 1.6vw, 1.75rem);
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
 }
 
 .settings-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 7px;
+  padding: 5px;
   border: 1px solid var(--auran-border);
   border-radius: 15px;
   background: var(--auran-surface);

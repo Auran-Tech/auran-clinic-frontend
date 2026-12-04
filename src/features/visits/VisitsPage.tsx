@@ -1,18 +1,21 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import './visitsPage.css'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Activity, CircleCheck, FileClock, ListFilter } from 'lucide-react'
-import { Dialog } from 'primereact/dialog'
 import { Dropdown } from 'primereact/dropdown'
 import { InputText } from 'primereact/inputtext'
 import {
   DataTable,
   TablePagination,
   type DataTableColumn,
-} from '../../components/ui/DataTable'
-import { KpiCard } from '../../components/ui/KpiCard'
+} from '../../components/shared/tables/DataTable'
+import { KpiCard } from '../../components/shared/kpi/KpiCard'
+import { DateField } from '../../components/shared/fields/DateField'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
+import { SectionPanel } from '../../components/shared/layout/SectionPanel'
 import { useAuth } from '../auth/AuthContext'
 import { getClinicVisitDoctors, getClinicVisits } from './api'
 import type { ClinicVisitListQuery } from './types'
@@ -20,13 +23,14 @@ import type { ClinicVisitListQuery } from './types'
 type VisitFilters = Pick<
   ClinicVisitListQuery,
   'search' | 'doctorId' | 'status' | 'documentationStatus'
-> & { fromDate: string; toDate: string }
+> & { fromDate: string; toDate: string; pendingDocumentationOnly: boolean }
 
 const emptyFilters: VisitFilters = {
   search: '',
   doctorId: '',
   status: undefined,
   documentationStatus: undefined,
+  pendingDocumentationOnly: false,
   fromDate: '',
   toDate: '',
 }
@@ -34,17 +38,47 @@ const emptyFilters: VisitFilters = {
 const statusKeys = ['Open', 'Completed', 'Cancelled'] as const
 const documentationKeys = ['NotStarted', 'Draft', 'Pending', 'Completed'] as const
 
+function filtersFromRoute(params: URLSearchParams): VisitFilters {
+  const status = statusKeys.find((value) => value === params.get('status'))
+  const documentationStatus = documentationKeys.find(
+    (value) => value === params.get('documentationStatus'),
+  )
+  const pendingDocumentationOnly = params.get('pendingDocumentationOnly') === 'true'
+  const fromDate = params.get('fromDate') ?? ''
+  const toDate = params.get('toDate') ?? ''
+  return {
+    search: params.get('search') ?? '',
+    doctorId: params.get('doctorId') ?? '',
+    status,
+    documentationStatus: pendingDocumentationOnly ? undefined : documentationStatus,
+    pendingDocumentationOnly,
+    fromDate: /^\d{4}-\d{2}-\d{2}$/.test(fromDate) ? fromDate : '',
+    toDate: /^\d{4}-\d{2}-\d{2}$/.test(toDate) ? toDate : '',
+  }
+}
+
 export function VisitsPage() {
   const { t, i18n } = useTranslation('visits')
   const auth = useAuth()
-  const [filters, setFilters] = useState<VisitFilters>(emptyFilters)
-  const [draft, setDraft] = useState<VisitFilters>(emptyFilters)
+  const [searchParams] = useSearchParams()
+  const routeKey = searchParams.toString()
+  const [filters, setFilters] = useState<VisitFilters>(() =>
+    filtersFromRoute(searchParams),
+  )
+  const [draft, setDraft] = useState<VisitFilters>(() => filtersFromRoute(searchParams))
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
   const [sortBy, setSortBy] = useState<ClinicVisitListQuery['sortBy']>('entryAtUtc')
   const [descending, setDescending] = useState(true)
   const canView = auth.hasPermission('Visit_View')
+
+  useEffect(() => {
+    const next = filtersFromRoute(new URLSearchParams(routeKey))
+    setFilters(next)
+    setDraft(next)
+    setPage(1)
+  }, [routeKey])
 
   const query: ClinicVisitListQuery = {
     page,
@@ -53,6 +87,7 @@ export function VisitsPage() {
     doctorId: filters.doctorId || undefined,
     status: filters.status,
     documentationStatus: filters.documentationStatus,
+    pendingDocumentationOnly: filters.pendingDocumentationOnly || undefined,
     fromDate: filters.fromDate || undefined,
     toDate: filters.toDate || undefined,
     sortBy,
@@ -78,13 +113,13 @@ export function VisitsPage() {
     Number(Boolean(filters.doctorId)) +
     Number(Boolean(filters.status)) +
     Number(Boolean(filters.documentationStatus)) +
+    Number(filters.pendingDocumentationOnly) +
     Number(Boolean(filters.fromDate)) +
     Number(Boolean(filters.toDate))
   const invalidDateRange = Boolean(
     draft.fromDate && draft.toDate && draft.fromDate > draft.toDate,
   )
   const columns: DataTableColumn[] = [
-    { key: 'visitId', label: t('visitId') },
     { key: 'patientName', label: t('patient') },
     { key: 'doctorName', label: t('doctor') },
     { key: 'status', label: t('status') },
@@ -123,14 +158,8 @@ export function VisitsPage() {
   }
 
   return (
-    <main className="page-shell visits-page">
-      <section className="page-header">
-        <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
-          <h1>{t('title')}</h1>
-          <p className="muted">{t('subtitle')}</p>
-        </div>
-      </section>
+    <main className="page-shell auran-workspace-page visits-page">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
 
       <section className="visits-kpis" aria-label={t('summary')}>
         <KpiCard
@@ -138,32 +167,35 @@ export function VisitsPage() {
           value={result?.summary.active ?? 0}
           icon={Activity}
           tone="blue"
+          onClick={() => applyFilters({ ...emptyFilters, status: 'Open' })}
+          pressed={filters.status === 'Open'}
         />
         <KpiCard
           label={t('completedVisits')}
           value={result?.summary.completed ?? 0}
           icon={CircleCheck}
           tone="teal"
+          onClick={() => applyFilters({ ...emptyFilters, status: 'Completed' })}
+          pressed={filters.status === 'Completed'}
         />
         <KpiCard
           label={t('pendingDocs')}
           value={result?.summary.pendingDocumentation ?? 0}
           icon={FileClock}
           tone="amber"
-          to={auth.hasPermission('Visit_View') ? '/pending-documentation' : undefined}
+          onClick={() =>
+            applyFilters({ ...emptyFilters, pendingDocumentationOnly: true })
+          }
+          pressed={filters.pendingDocumentationOnly}
         />
       </section>
 
-      <section className="panel visits-panel">
-        <div className="visits-toolbar">
-          <div>
-            <h2>{t('listTitle')}</h2>
-            <p className="muted">{t('listSubtitle')}</p>
-          </div>
+      <SectionPanel
+        title={t('listTitle')}
+        subtitle={t('listSubtitle')}
+        className="visits-panel"
+        actions={
           <div className="visits-toolbar-actions">
-            <span className="visits-count">
-              {total} {t('visitsCount')}
-            </span>
             {filterCount > 0 && (
               <button
                 className="button secondary"
@@ -186,8 +218,8 @@ export function VisitsPage() {
               {filterCount ? ` (${filterCount})` : ''}
             </button>
           </div>
-        </div>
-
+        }
+      >
         {visitsQuery.isLoading && <p className="state">{t('loadingList')}</p>}
         {visitsQuery.isError && <p className="state error">{t('loadListError')}</p>}
         {visitsQuery.isSuccess && items.length === 0 && (
@@ -197,16 +229,18 @@ export function VisitsPage() {
           <DataTable columns={columns} className="visits-table">
             {items.map((visit) => (
               <tr key={visit.visitId}>
-                <td className="mono" dir="ltr">
-                  {visit.visitId.slice(0, 8)}
-                </td>
                 <td>
-                  <Link className="patient-link" to={`/patients/${visit.patientId}`}>
-                    <strong>{visit.patientName}</strong>
+                  <Link className="visits-patient" to={`/patients/${visit.patientId}`}>
+                    <span className="visits-patient-avatar" aria-hidden="true">
+                      {visit.patientName.slice(0, 1).toLocaleUpperCase(i18n.language)}
+                    </span>
+                    <span>
+                      <strong>{visit.patientName}</strong>
+                      <small className="mono" dir="ltr">
+                        {visit.patientNumber}
+                      </small>
+                    </span>
                   </Link>
-                  <small className="mono" dir="ltr">
-                    {visit.patientNumber}
-                  </small>
                 </td>
                 <td>{visit.doctorName}</td>
                 <td>
@@ -266,13 +300,12 @@ export function VisitsPage() {
             }}
           />
         )}
-      </section>
+      </SectionPanel>
 
-      <Dialog
+      <FilterDialog
         header={t('filters')}
         visible={filtersOpen}
         modal
-        className="visits-filter-dialog"
         onHide={() => setFiltersOpen(false)}
       >
         <div className="visits-filter-fields">
@@ -328,9 +361,14 @@ export function VisitsPage() {
             <span>{t('documentationStatus')}</span>
             <Dropdown
               className="auran-prime-field"
-              value={draft.documentationStatus ?? ''}
+              value={
+                draft.pendingDocumentationOnly
+                  ? 'Incomplete'
+                  : (draft.documentationStatus ?? '')
+              }
               options={[
                 { label: t('allStatuses'), value: '' },
+                { label: t('pendingDocs'), value: 'Incomplete' },
                 ...documentationKeys.map((key) => ({ label: t(key), value: key })),
               ]}
               optionLabel="label"
@@ -340,27 +378,27 @@ export function VisitsPage() {
               onChange={(event) =>
                 setDraft({
                   ...draft,
-                  documentationStatus: event.value || undefined,
+                  documentationStatus:
+                    event.value === 'Incomplete' ? undefined : event.value || undefined,
+                  pendingDocumentationOnly: event.value === 'Incomplete',
                 })
               }
             />
           </label>
           <label>
             <span>{t('fromDate')}</span>
-            <InputText
-              className="auran-prime-field"
-              type="date"
+            <DateField
+              ariaLabel={t('fromDate')}
               value={draft.fromDate}
-              onChange={(event) => setDraft({ ...draft, fromDate: event.target.value })}
+              onChange={(value) => setDraft({ ...draft, fromDate: value })}
             />
           </label>
           <label>
             <span>{t('toDate')}</span>
-            <InputText
-              className="auran-prime-field"
-              type="date"
+            <DateField
+              ariaLabel={t('toDate')}
               value={draft.toDate}
-              onChange={(event) => setDraft({ ...draft, toDate: event.target.value })}
+              onChange={(value) => setDraft({ ...draft, toDate: value })}
             />
           </label>
           <div className="visits-filter-actions">
@@ -386,7 +424,7 @@ export function VisitsPage() {
             </button>
           </div>
         </div>
-      </Dialog>
+      </FilterDialog>
     </main>
   )
 }

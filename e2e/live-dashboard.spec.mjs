@@ -28,8 +28,26 @@ test('dashboard matches prototype sections using real clinic data in both langua
   await expect(page.getByText('Time in flow')).toBeVisible()
   await expect(page.getByText('Pending documentation').first()).toBeVisible()
   await expect(page.getByText('Follow-ups today')).toBeVisible()
-  await expect(page.getByRole('img', { name: /last seven local days/i })).toBeVisible()
-  await expect(page.locator('.dashboard-trend-point')).toHaveCount(7)
+  await expect(
+    page.getByRole('img', { name: 'Clinic visit counts for 30 days' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('img', { name: 'Completed documentation by visit entry date' }),
+  ).toBeVisible()
+  await expect(
+    page.locator('svg.dashboard-trend-graphic').first().locator('.dashboard-trend-point'),
+  ).toHaveCount(30)
+  await page.getByRole('button', { name: 'Filters' }).click()
+  const dateFilters = page.getByRole('dialog', { name: 'Chart date range' })
+  await expect(dateFilters).toBeVisible()
+  await expect(dateFilters.getByRole('combobox', { name: /From date/ })).toHaveValue(
+    summary.trendFromDate,
+  )
+  await expect(dateFilters.getByRole('combobox', { name: /To date/ })).toHaveValue(
+    summary.trendToDate,
+  )
+  await dateFilters.getByRole('button', { name: 'Clear' }).click()
+  await expect(dateFilters).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Live activity' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Queue distribution' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Doctor workload' })).toBeVisible()
@@ -40,7 +58,7 @@ test('dashboard matches prototype sections using real clinic data in both langua
   await page.getByRole('button', { name: 'AR', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.getByRole('heading', { name: 'نظرة عامة' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'الزيارات خلال الأسبوع' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'اتجاه الزيارات' })).toBeVisible()
   await page.getByRole('button', { name: 'EN', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 

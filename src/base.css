@@ -59,7 +59,7 @@ p {
 }
 h1 {
   margin-bottom: 8px;
-  font-size: clamp(1.45rem, 1.8vw, 1.85rem);
+  font-size: clamp(1.35rem, 1.7vw, 1.7rem);
 }
 h2 {
   margin-bottom: 6px;

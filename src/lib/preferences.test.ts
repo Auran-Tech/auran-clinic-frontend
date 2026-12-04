@@ -13,12 +13,16 @@ describe('browser preferences', () => {
     localStorage.clear()
   })
 
+  it('starts in light mode without a saved theme', () => {
+    expect(getThemePreference()).toBe('light')
+  })
+
   it('uses the saved language and theme', () => {
     setLanguagePreference('ar')
-    setThemePreference('light')
+    setThemePreference('dark')
 
     expect(getLanguagePreference()).toBe('ar')
-    expect(getThemePreference()).toBe('light')
+    expect(getThemePreference()).toBe('dark')
   })
 
   it('falls back when saved values are unsupported', () => {
@@ -26,7 +30,7 @@ describe('browser preferences', () => {
     localStorage.setItem('auran.theme', 'purple')
 
     expect(getLanguagePreference()).toBe('en')
-    expect(getThemePreference()).toBe('dark')
+    expect(getThemePreference()).toBe('light')
   })
 
   it('keeps the app usable when browser storage is unavailable', () => {
@@ -38,7 +42,7 @@ describe('browser preferences', () => {
     })
 
     expect(getLanguagePreference()).toBe('en')
-    expect(getThemePreference()).toBe('dark')
+    expect(getThemePreference()).toBe('light')
     expect(() => setLanguagePreference('ar')).not.toThrow()
     expect(() => setThemePreference('light')).not.toThrow()
   })

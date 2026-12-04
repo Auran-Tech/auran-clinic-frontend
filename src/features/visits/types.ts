@@ -51,6 +51,7 @@ export interface ClinicVisitListQuery {
   doctorId?: string
   status?: 'Open' | 'Completed' | 'Cancelled'
   documentationStatus?: 'NotStarted' | 'Draft' | 'Pending' | 'Completed'
+  pendingDocumentationOnly?: boolean
   fromDate?: string
   toDate?: string
   sortBy: 'entryAtUtc' | 'patientName' | 'doctorName' | 'status'

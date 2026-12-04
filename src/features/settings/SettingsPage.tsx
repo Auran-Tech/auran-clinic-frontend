@@ -7,6 +7,7 @@ import { InputTextarea } from 'primereact/inputtextarea'
 import { Dropdown } from 'primereact/dropdown'
 import { InputNumber } from 'primereact/inputnumber'
 import { useAuth } from '../auth/AuthContext'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
 import { WorkflowConfigurationPanel } from '../workflow/WorkflowConfigurationPanel'
 import { PatientProfileConfigurationPanel } from '../patientProfileAdmin/PatientProfileConfigurationPanel'
 import { ClinicalFieldConfigurationPanel } from '../clinicalFieldAdmin/ClinicalFieldConfigurationPanel'
@@ -133,14 +134,8 @@ export function SettingsPage() {
   const disabled = !canManage
 
   return (
-    <main className="page-shell settings-page">
-      <section className="page-header">
-        <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
-          <h1>{t('title')}</h1>
-          <p className="muted">{t('subtitle')}</p>
-        </div>
-      </section>
+    <main className="page-shell auran-workspace-page settings-page">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
 
       <nav className="settings-tabs" aria-label={t('title')}>
         {settingsTabs.map((item) => (
@@ -177,6 +172,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('clinicName')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.clinicName}
                     disabled={disabled}
                     onChange={(event) => updateField('clinicName', event.target.value)}
@@ -186,6 +182,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('patientNumberPrefix')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.patientNumberPrefix ?? ''}
                     disabled={disabled}
                     onChange={(event) =>
@@ -225,6 +222,7 @@ export function SettingsPage() {
                 <label className="full-width">
                   <span>{t('logoUrl')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.logoUrl ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('logoUrl', event.target.value)}
@@ -234,6 +232,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('primaryColor')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.primaryColor ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('primaryColor', event.target.value)}
@@ -244,6 +243,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('secondaryColor')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.secondaryColor ?? ''}
                     disabled={disabled}
                     onChange={(event) =>
@@ -256,6 +256,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('fontFamily')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.fontFamily ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('fontFamily', event.target.value)}
@@ -265,6 +266,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('welcomeButton')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.welcomeButtonText ?? ''}
                     disabled={disabled}
                     onChange={(event) =>
@@ -276,6 +278,7 @@ export function SettingsPage() {
                 <label className="full-width">
                   <span>{t('welcomeTitle')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.welcomeTitle ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('welcomeTitle', event.target.value)}
@@ -285,6 +288,7 @@ export function SettingsPage() {
                 <label className="full-width">
                   <span>{t('welcomeMessage')}</span>
                   <InputTextarea
+                    className="auran-prime-field"
                     rows={4}
                     value={form.welcomeMessage ?? ''}
                     disabled={disabled}
@@ -351,6 +355,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('dateFormat')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.dateFormat ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('dateFormat', event.target.value)}
@@ -361,6 +366,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('timeFormat')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.timeFormat ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('timeFormat', event.target.value)}
@@ -383,6 +389,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('phone')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.phone ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('phone', event.target.value)}
@@ -392,6 +399,7 @@ export function SettingsPage() {
                 <label>
                   <span>{t('email')}</span>
                   <InputText
+                    className="auran-prime-field"
                     type="email"
                     value={form.email ?? ''}
                     disabled={disabled}
@@ -402,6 +410,7 @@ export function SettingsPage() {
                 <label className="full-width">
                   <span>{t('address')}</span>
                   <InputTextarea
+                    className="auran-prime-field"
                     rows={3}
                     value={form.address ?? ''}
                     disabled={disabled}
@@ -412,6 +421,7 @@ export function SettingsPage() {
                 <label className="full-width">
                   <span>{t('website')}</span>
                   <InputText
+                    className="auran-prime-field"
                     value={form.website ?? ''}
                     disabled={disabled}
                     onChange={(event) => updateField('website', event.target.value)}
@@ -433,6 +443,7 @@ export function SettingsPage() {
                 <label className="full-width">
                   <span>{t('prescriptionHeader')}</span>
                   <InputTextarea
+                    className="auran-prime-field"
                     rows={4}
                     value={form.prescriptionHeader ?? ''}
                     disabled={disabled}
@@ -445,6 +456,7 @@ export function SettingsPage() {
                 <label className="full-width">
                   <span>{t('prescriptionFooter')}</span>
                   <InputTextarea
+                    className="auran-prime-field"
                     rows={4}
                     value={form.prescriptionFooter ?? ''}
                     disabled={disabled}

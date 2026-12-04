@@ -1,5 +1,6 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import './dashboard.css'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Activity,
@@ -12,10 +13,13 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { KpiCard } from '../../components/ui/KpiCard'
+import { KpiCard } from '../../components/shared/kpi/KpiCard'
+import { DateField } from '../../components/shared/fields/DateField'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
 import { useAuth } from '../auth/AuthContext'
 import { getActiveQueue } from '../queue/api'
 import { getDashboardSummary } from '../reporting/api'
+import type { DashboardTrendPeriod } from '../reporting/types'
 import { DashboardTrendChart } from './DashboardTrendChart'
 import {
   averageTimeInFlow,
@@ -29,15 +33,17 @@ function DashboardPanelHeading({
   title,
   subtitle,
   action,
+  to,
 }: {
   title: string
   subtitle: string
   action?: ReactNode
+  to?: string
 }) {
   return (
     <div className="dashboard-panel-heading">
       <div>
-        <h2>{title}</h2>
+        <h2>{to ? <Link to={to}>{title}</Link> : title}</h2>
         <p>{subtitle}</p>
       </div>
       {action}
@@ -48,14 +54,24 @@ function DashboardPanelHeading({
 export function DashboardPage() {
   const auth = useAuth()
   const { t } = useTranslation('dashboard')
+  const [trendPeriod, setTrendPeriod] = useState<DashboardTrendPeriod>('Month')
+  const [dateDraft, setDateDraft] = useState({ fromDate: '', toDate: '' })
+  const [dateRange, setDateRange] = useState({ fromDate: '', toDate: '' })
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const canView = auth.hasPermission('Reports_View')
   const canViewVisits = auth.hasPermission('Visit_View')
   const canViewQueue = auth.hasPermission('Queue_View')
   const canViewFollowUps = auth.hasPermission('FollowUp_View')
   const canViewPatients = auth.hasPermission('Patient_View')
   const summary = useQuery({
-    queryKey: ['dashboard-summary'],
-    queryFn: getDashboardSummary,
+    queryKey: ['dashboard-summary', trendPeriod, dateRange],
+    queryFn: () =>
+      getDashboardSummary(
+        trendPeriod,
+        dateRange.fromDate || undefined,
+        dateRange.toDate || undefined,
+      ),
+    placeholderData: (previous) => previous,
     enabled: canView,
     refetchInterval: 60_000,
   })
@@ -92,8 +108,33 @@ export function DashboardPage() {
         (parseUtcTimestamp(first.entryAtUtc) ?? 0),
     )
     .slice(0, 4)
-  const weeklyVisitCount =
-    data?.weeklyVisits?.reduce((total, day) => total + day.count, 0) ?? 0
+  const trendVisits = data?.trendVisits ?? data?.weeklyVisits ?? []
+  const trendCompletedDocumentation = data?.trendCompletedDocumentation ?? []
+  const trendVisitCount = trendVisits.reduce((total, day) => total + day.count, 0)
+  const trendDocumentationCount = trendCompletedDocumentation.reduce(
+    (total, day) => total + day.count,
+    0,
+  )
+  const periods: DashboardTrendPeriod[] = ['Week', 'Month', 'Year']
+  const hasCustomRange = Boolean(dateRange.fromDate && dateRange.toDate)
+  const invalidDateRange = Boolean(
+    (dateDraft.fromDate && !dateDraft.toDate) ||
+    (!dateDraft.fromDate && dateDraft.toDate) ||
+    (dateDraft.fromDate && dateDraft.toDate && dateDraft.fromDate > dateDraft.toDate) ||
+    (dateDraft.fromDate &&
+      dateDraft.toDate &&
+      (Date.parse(`${dateDraft.toDate}T00:00:00Z`) -
+        Date.parse(`${dateDraft.fromDate}T00:00:00Z`)) /
+        86_400_000 >
+        365),
+  )
+  const visitTrendTo =
+    data?.trendFromDate && data?.trendToDate
+      ? `/visits?fromDate=${data.trendFromDate}&toDate=${data.trendToDate}`
+      : '/visits'
+  const completedDocumentationTo = data
+    ? `${visitTrendTo}${visitTrendTo.includes('?') ? '&' : '?'}documentationStatus=Completed`
+    : '/visits?documentationStatus=Completed'
 
   function workflowStatusName(name: string) {
     switch (name.toLowerCase()) {
@@ -134,32 +175,111 @@ export function DashboardPage() {
   }
 
   return (
-    <main className="page-shell dashboard-page">
-      <header className="dashboard-header">
-        <div className="dashboard-breadcrumb">
-          <span>{t('home')}</span>
-          <span aria-hidden="true">›</span>
-          <strong>{t('title')}</strong>
-        </div>
-        <div className="dashboard-title-row">
-          <div>
-            <h1>{t('title')}</h1>
-            <p>{t('subtitle')}</p>
-          </div>
+    <main className="page-shell auran-workspace-page dashboard-page">
+      <PageHeader
+        eyebrow={t('home')}
+        title={t('title')}
+        subtitle={t('subtitle')}
+        actions={
+          <>
+            <button
+              className="button secondary"
+              type="button"
+              onClick={() => {
+                setDateDraft({
+                  fromDate: dateRange.fromDate || data?.trendFromDate || '',
+                  toDate: dateRange.toDate || data?.trendToDate || '',
+                })
+                setFiltersOpen(true)
+              }}
+            >
+              {t('filters')}
+            </button>
+            {hasCustomRange && (
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => {
+                  setDateRange({ fromDate: '', toDate: '' })
+                  setDateDraft({ fromDate: '', toDate: '' })
+                  setTrendPeriod('Month')
+                }}
+              >
+                {t('clearDateRange')}
+              </button>
+            )}
+            <button
+              className="button secondary dashboard-refresh"
+              disabled={summary.isFetching || queue.isFetching}
+              onClick={() => {
+                void summary.refetch()
+                if (canViewQueue) void queue.refetch()
+              }}
+              type="button"
+            >
+              <RefreshCw size={16} aria-hidden="true" />
+              {t('refresh')}
+            </button>
+          </>
+        }
+      />
+
+      <FilterDialog
+        header={t('dateRange')}
+        visible={filtersOpen}
+        modal
+        draggable={false}
+        resizable={false}
+        onHide={() => setFiltersOpen(false)}
+      >
+        <div className="dashboard-range-panel">
+          <label>
+            <span>{t('fromDate')}</span>
+            <DateField
+              ariaLabel={t('fromDate')}
+              value={dateDraft.fromDate}
+              onChange={(fromDate) =>
+                setDateDraft((current) => ({ ...current, fromDate }))
+              }
+            />
+          </label>
+          <label>
+            <span>{t('toDate')}</span>
+            <DateField
+              ariaLabel={t('toDate')}
+              value={dateDraft.toDate}
+              onChange={(toDate) => setDateDraft((current) => ({ ...current, toDate }))}
+            />
+          </label>
           <button
-            className="button secondary dashboard-refresh"
-            disabled={summary.isFetching || queue.isFetching}
-            onClick={() => {
-              void summary.refetch()
-              if (canViewQueue) void queue.refetch()
-            }}
+            className="button primary"
             type="button"
+            disabled={invalidDateRange || !dateDraft.fromDate}
+            onClick={() => {
+              setDateRange(dateDraft)
+              setFiltersOpen(false)
+            }}
           >
-            <RefreshCw size={16} aria-hidden="true" />
-            {t('refresh')}
+            {t('applyDateRange')}
           </button>
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => {
+              setDateRange({ fromDate: '', toDate: '' })
+              setTrendPeriod('Month')
+              setFiltersOpen(false)
+            }}
+          >
+            {t('clearDateRange')}
+          </button>
+          {invalidDateRange && (
+            <p className="field-error" role="alert">
+              {t('invalidDateRange')}
+            </p>
+          )}
         </div>
-      </header>
+      </FilterDialog>
 
       {summary.isLoading && (
         <p className="state" role="status">
@@ -185,7 +305,7 @@ export function DashboardPage() {
                 icon={Activity}
                 label={t('visitCompletion')}
                 tone="blue"
-                to="/pending-documentation"
+                to={`/visits?status=Completed&fromDate=${data.localDate}&toDate=${data.localDate}`}
                 value={data.completedVisitsStartedToday}
               />
             )}
@@ -195,7 +315,7 @@ export function DashboardPage() {
                 icon={Clock3}
                 label={t('timeInFlow')}
                 tone="violet"
-                to="/queue"
+                to="/queue?view=list&sort=longest-wait"
                 value={
                   queue.isLoading || timeInFlow === null ? '—' : flowDuration(timeInFlow)
                 }
@@ -207,7 +327,7 @@ export function DashboardPage() {
                 icon={FileText}
                 label={t('pendingDocumentation')}
                 tone="amber"
-                to="/pending-documentation"
+                to="/pending-documentation?view=outstanding"
                 value={data.pendingDocumentation}
               />
             )}
@@ -217,7 +337,7 @@ export function DashboardPage() {
                 icon={CalendarDays}
                 label={t('followUpsToday')}
                 tone="teal"
-                to="/follow-ups"
+                to="/follow-ups?bucket=Today"
                 value={data.followUpsToday}
               />
             )}
@@ -230,22 +350,68 @@ export function DashboardPage() {
               <section className="dashboard-card dashboard-trend-panel">
                 <DashboardPanelHeading
                   action={
-                    <span className="dashboard-trend-pill">
-                      {t('weeklyVisitCount', { value: weeklyVisitCount })}
-                    </span>
+                    <div className="dashboard-trend-actions">
+                      <div
+                        className="dashboard-periods"
+                        role="group"
+                        aria-label={t('trendPeriod')}
+                      >
+                        {periods.map((period) => (
+                          <button
+                            aria-pressed={!hasCustomRange && period === trendPeriod}
+                            key={period}
+                            onClick={() => {
+                              setTrendPeriod(period)
+                              setDateDraft({ fromDate: '', toDate: '' })
+                              setDateRange({ fromDate: '', toDate: '' })
+                            }}
+                            type="button"
+                          >
+                            {period === 'Week'
+                              ? t('periodWeek')
+                              : period === 'Month'
+                                ? t('periodMonth')
+                                : t('periodYear')}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="dashboard-trend-pill">
+                        {t('trendVisitCount', { value: trendVisitCount })}
+                      </span>
+                    </div>
                   }
-                  subtitle={t('dailyVisitTrend')}
-                  title={t('visitsDuringWeek')}
+                  subtitle={t('visitVolumeTrend')}
+                  title={t('visitsTrend')}
+                  to={visitTrendTo}
                 />
-                <DashboardTrendChart visits={data.weeklyVisits ?? []} />
+                <Link
+                  aria-label={t('openVisits')}
+                  aria-busy={summary.isPlaceholderData}
+                  className="dashboard-trend-link"
+                  to={visitTrendTo}
+                >
+                  <DashboardTrendChart
+                    period={hasCustomRange ? 'Custom' : trendPeriod}
+                    isMonthly={data.trendIsMonthly}
+                    visits={trendVisits}
+                  />
+                  {summary.isPlaceholderData && (
+                    <span className="dashboard-trend-loading">{t('loading')}</span>
+                  )}
+                </Link>
               </section>
             )}
             {canViewQueue && (
               <section className="dashboard-card dashboard-activity-panel">
                 <DashboardPanelHeading
-                  action={<span className="dashboard-live-pill">{t('live')}</span>}
+                  action={
+                    <Link className="dashboard-live-pill" to="/queue">
+                      {t('live')}
+                    </Link>
+                  }
                   subtitle={t('latestQueueActivity')}
                   title={t('liveActivity')}
+                  to="/queue"
                 />
                 {queue.isError && <p className="state error">{t('queueError')}</p>}
                 {queue.isLoading && <p className="state">{t('loadingQueue')}</p>}
@@ -253,27 +419,34 @@ export function DashboardPage() {
                   (recentEntries.length > 0 ? (
                     <ul className="dashboard-activity-list">
                       {recentEntries.map((entry) => (
-                        <li className="dashboard-activity-item" key={entry.queueEntryId}>
-                          <span
-                            className="dashboard-activity-icon"
-                            aria-hidden="true"
-                            style={{
-                              backgroundColor: stages.find(
-                                (stage) => stage.id === entry.workflowStatusId,
-                              )?.color,
-                            }}
+                        <li key={entry.queueEntryId}>
+                          <Link
+                            className="dashboard-activity-item"
+                            to={
+                              canViewPatients ? `/patients/${entry.patientId}` : '/queue'
+                            }
                           >
-                            <Activity size={16} />
-                          </span>
-                          <div>
-                            <strong>
-                              {workflowStatusName(entry.workflowStatusName)}
-                            </strong>
-                            <span>
-                              {entry.patientName} · {entry.patientNumber}
+                            <span
+                              className="dashboard-activity-icon"
+                              aria-hidden="true"
+                              style={{
+                                backgroundColor: stages.find(
+                                  (stage) => stage.id === entry.workflowStatusId,
+                                )?.color,
+                              }}
+                            >
+                              <Activity size={16} />
                             </span>
-                          </div>
-                          <small>{relativeArrival(entry.entryAtUtc)}</small>
+                            <div>
+                              <strong>
+                                {workflowStatusName(entry.workflowStatusName)}
+                              </strong>
+                              <span>
+                                {entry.patientName} · {entry.patientNumber}
+                              </span>
+                            </div>
+                            <small>{relativeArrival(entry.entryAtUtc)}</small>
+                          </Link>
                         </li>
                       ))}
                     </ul>
@@ -284,83 +457,127 @@ export function DashboardPage() {
             )}
           </div>
 
-          {canViewQueue && (
+          {(canViewQueue || canViewVisits) && (
             <div className="dashboard-detail-grid">
-              <section className="dashboard-card">
-                <DashboardPanelHeading
-                  action={
-                    <Link className="dashboard-panel-action" to="/queue">
-                      {t('open')} <ArrowUpRight size={15} aria-hidden="true" />
-                    </Link>
-                  }
-                  subtitle={t('currentStages')}
-                  title={t('queueDistribution')}
-                />
-                {queue.isError && <p className="state error">{t('queueError')}</p>}
-                {queue.isLoading && <p className="state">{t('loadingQueue')}</p>}
-                {queue.isSuccess && (
-                  <div className="dashboard-donut-layout">
-                    <div
-                      className="dashboard-donut"
-                      role="img"
-                      aria-label={t('queueTotal', { value: queueEntries.length })}
-                      style={{ background: queueDonutGradient(stages) }}
-                    >
-                      <span>
-                        <strong>{queueEntries.length}</strong>
-                        <small>{t('inFlow')}</small>
-                      </span>
+              {canViewVisits && (
+                <section className="dashboard-card dashboard-documentation-trend-panel">
+                  <DashboardPanelHeading
+                    title={t('completedDocumentationTrend')}
+                    subtitle={t('completedDocumentationInPeriod', {
+                      period: hasCustomRange
+                        ? t('customRange')
+                        : trendPeriod === 'Week'
+                          ? t('periodWeek')
+                          : trendPeriod === 'Month'
+                            ? t('periodMonth')
+                            : t('periodYear'),
+                      count: trendDocumentationCount,
+                    })}
+                    to={completedDocumentationTo}
+                  />
+                  <Link className="dashboard-trend-link" to={completedDocumentationTo}>
+                    <DashboardTrendChart
+                      period={hasCustomRange ? 'Custom' : trendPeriod}
+                      isMonthly={data.trendIsMonthly}
+                      visits={trendCompletedDocumentation}
+                      color="teal"
+                      description={t('completedDocumentationChartDescription')}
+                      emptyLabel={t('noCompletedDocumentationInPeriod')}
+                    />
+                  </Link>
+                </section>
+              )}
+              {canViewQueue && (
+                <section className="dashboard-card">
+                  <DashboardPanelHeading
+                    action={
+                      <Link className="dashboard-panel-action" to="/queue">
+                        {t('open')} <ArrowUpRight size={15} aria-hidden="true" />
+                      </Link>
+                    }
+                    subtitle={t('currentStages')}
+                    title={t('queueDistribution')}
+                    to="/queue"
+                  />
+                  {queue.isError && <p className="state error">{t('queueError')}</p>}
+                  {queue.isLoading && <p className="state">{t('loadingQueue')}</p>}
+                  {queue.isSuccess && (
+                    <div className="dashboard-donut-layout">
+                      <Link
+                        className="dashboard-donut"
+                        aria-label={t('queueTotal', { value: queueEntries.length })}
+                        style={{ background: queueDonutGradient(stages) }}
+                        to="/queue?view=list"
+                      >
+                        <span>
+                          <strong>{queueEntries.length}</strong>
+                          <small>{t('inFlow')}</small>
+                        </span>
+                      </Link>
+                      <ul className="dashboard-stage-legend">
+                        {stages.map((stage) => (
+                          <li key={stage.id}>
+                            <Link to={`/queue?stageId=${stage.id}&view=list`}>
+                              <span
+                                className="dashboard-legend-dot"
+                                style={{ backgroundColor: stage.color }}
+                              />
+                              <span>{workflowStatusName(stage.name)}</span>
+                              <strong>{stage.count}</strong>
+                            </Link>
+                          </li>
+                        ))}
+                        {stages.length === 0 && <li>{t('noQueue')}</li>}
+                      </ul>
                     </div>
-                    <ul className="dashboard-stage-legend">
-                      {stages.map((stage) => (
-                        <li key={stage.id}>
-                          <span
-                            className="dashboard-legend-dot"
-                            style={{ backgroundColor: stage.color }}
-                          />
-                          <span>{workflowStatusName(stage.name)}</span>
-                          <strong>{stage.count}</strong>
-                        </li>
-                      ))}
-                      {stages.length === 0 && <li>{t('noQueue')}</li>}
-                    </ul>
-                  </div>
-                )}
-              </section>
-              <section className="dashboard-card">
-                <DashboardPanelHeading
-                  action={<Users size={20} aria-hidden="true" />}
-                  subtitle={t('activePatientsByDoctor')}
-                  title={t('doctorWorkload')}
-                />
-                {queue.isSuccess &&
-                  (doctors.length > 0 ? (
-                    <div className="dashboard-doctor-list">
-                      {doctors.map((doctor) => (
-                        <div className="dashboard-doctor-row" key={doctor.id}>
-                          <div>
-                            <strong>{doctor.name}</strong>
-                            <span>{t('patientCount', { value: doctor.count })}</span>
-                            <b>
-                              {Math.round((doctor.count / queueEntries.length) * 100)}%
-                            </b>
-                          </div>
-                          <div className="dashboard-doctor-track">
-                            <span
-                              style={{
-                                width: `${(doctor.count / queueEntries.length) * 100}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="dashboard-empty">{t('noQueue')}</p>
-                  ))}
-                {queue.isError && <p className="state error">{t('queueError')}</p>}
-                {queue.isLoading && <p className="state">{t('loadingQueue')}</p>}
-              </section>
+                  )}
+                </section>
+              )}
+              {canViewQueue && (
+                <section className="dashboard-card">
+                  <DashboardPanelHeading
+                    action={
+                      <Link aria-label={t('doctorWorkload')} to="/queue">
+                        <Users size={20} aria-hidden="true" />
+                      </Link>
+                    }
+                    subtitle={t('activePatientsByDoctor')}
+                    title={t('doctorWorkload')}
+                    to="/queue"
+                  />
+                  {queue.isSuccess &&
+                    (doctors.length > 0 ? (
+                      <div className="dashboard-doctor-list">
+                        {doctors.map((doctor) => (
+                          <Link
+                            className="dashboard-doctor-row"
+                            key={doctor.id}
+                            to={`/queue?doctorId=${doctor.id}&view=list`}
+                          >
+                            <div>
+                              <strong>{doctor.name}</strong>
+                              <span>{t('patientCount', { value: doctor.count })}</span>
+                              <b>
+                                {Math.round((doctor.count / queueEntries.length) * 100)}%
+                              </b>
+                            </div>
+                            <div className="dashboard-doctor-track">
+                              <span
+                                style={{
+                                  width: `${(doctor.count / queueEntries.length) * 100}%`,
+                                }}
+                              />
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="dashboard-empty">{t('noQueue')}</p>
+                    ))}
+                  {queue.isError && <p className="state error">{t('queueError')}</p>}
+                  {queue.isLoading && <p className="state">{t('loadingQueue')}</p>}
+                </section>
+              )}
             </div>
           )}
 
@@ -395,7 +612,7 @@ export function DashboardPage() {
                     </Link>
                   )}
                   {canViewFollowUps && (
-                    <Link to="/follow-ups">
+                    <Link to="/follow-ups?bucket=Overdue">
                       <span className="dashboard-attention-dot" aria-hidden="true" />
                       <span>
                         <strong>{t('followUpsPastDue')}</strong>

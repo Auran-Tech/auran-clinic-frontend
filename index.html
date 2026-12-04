@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070d1c" />
+    <meta name="theme-color" content="#e4e7ee" />
     <title>Auran Clinic</title>
     <!-- Theme is read here before React starts so the loading screen uses the saved theme. -->
     <script>
       try {
         document.documentElement.dataset.theme =
-          localStorage.getItem('auran.theme') === 'light' ? 'light' : 'dark'
+          localStorage.getItem('auran.theme') === 'dark' ? 'dark' : 'light'
       } catch {
-        document.documentElement.dataset.theme = 'dark'
+        document.documentElement.dataset.theme = 'light'
       }
     </script>
     <style>

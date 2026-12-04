@@ -29,7 +29,7 @@ export function setLanguagePreference(language: AppLanguage) {
 }
 
 export function getThemePreference(): AppTheme {
-  return readPreference(themeKey) === 'light' ? 'light' : 'dark'
+  return readPreference(themeKey) === 'dark' ? 'dark' : 'light'
 }
 
 export function setThemePreference(theme: AppTheme) {

@@ -1,3 +1,8 @@
+import { CheckboxField } from '../../components/shared/fields/CheckboxField'
+import { SelectField } from '../../components/shared/fields/SelectField'
+import { DateField } from '../../components/shared/fields/DateField'
+import { InputTextarea } from 'primereact/inputtextarea'
+import { InputText } from 'primereact/inputtext'
 import './patientProfile.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
@@ -197,7 +202,8 @@ function DynamicField({
       return (
         <label>
           {label}
-          <input
+          <InputText
+            className="auran-prime-field"
             value={draft.text}
             disabled={disabled}
             onChange={(event) =>
@@ -211,7 +217,8 @@ function DynamicField({
       return (
         <label className="full-width">
           {label}
-          <textarea
+          <InputTextarea
+            className="auran-prime-field"
             rows={4}
             value={draft.text}
             disabled={disabled}
@@ -226,9 +233,10 @@ function DynamicField({
       return (
         <label>
           {label}
-          <input
+          <InputText
+            className="auran-prime-field"
             type="number"
-            value={draft.number}
+            value={String(draft.number)}
             disabled={disabled}
             onChange={(event) =>
               onChange((current) => ({ ...current, number: event.target.value }))
@@ -241,7 +249,7 @@ function DynamicField({
       return (
         <label>
           {label}
-          <select
+          <SelectField
             value={draft.boolean}
             disabled={disabled}
             onChange={(event) =>
@@ -254,7 +262,7 @@ function DynamicField({
             <option value="">{t('notSpecified')}</option>
             <option value="true">{t('yes')}</option>
             <option value="false">{t('no')}</option>
-          </select>
+          </SelectField>
         </label>
       )
 
@@ -262,13 +270,11 @@ function DynamicField({
       return (
         <label>
           {label}
-          <input
-            type="date"
+          <DateField
+            ariaLabel={field.label}
             value={draft.date}
             disabled={disabled}
-            onChange={(event) =>
-              onChange((current) => ({ ...current, date: event.target.value }))
-            }
+            onChange={(date) => onChange((current) => ({ ...current, date }))}
           />
         </label>
       )
@@ -277,7 +283,7 @@ function DynamicField({
       return (
         <label>
           {label}
-          <select
+          <SelectField
             value={draft.text}
             disabled={disabled}
             onChange={(event) =>
@@ -290,7 +296,7 @@ function DynamicField({
                 {option.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
       )
 
@@ -303,8 +309,7 @@ function DynamicField({
               const checked = draft.multi.includes(option.value)
               return (
                 <label className="dynamic-option" key={option.id}>
-                  <input
-                    type="checkbox"
+                  <CheckboxField
                     checked={checked}
                     disabled={disabled}
                     onChange={() =>

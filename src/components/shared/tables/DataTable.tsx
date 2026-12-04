@@ -2,6 +2,7 @@ import './DataTable.css'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Dropdown } from 'primereact/dropdown'
+import { useTranslation } from 'react-i18next'
 
 export interface DataTableColumn {
   key: string
@@ -81,6 +82,8 @@ export function TablePagination({
   labels,
   pageSizeOptions = [5, 10, 20, 50],
 }: TablePaginationProps) {
+  const { i18n } = useTranslation()
+  const isRtl = i18n.dir() === 'rtl'
   return (
     <footer className="auran-table-pagination">
       <label>
@@ -105,7 +108,11 @@ export function TablePagination({
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <ChevronRight size={16} aria-hidden="true" />
+          {isRtl ? (
+            <ChevronRight size={16} aria-hidden="true" />
+          ) : (
+            <ChevronLeft size={16} aria-hidden="true" />
+          )}
         </button>
         <span>{labels.page}</span>
         <button
@@ -114,7 +121,11 @@ export function TablePagination({
           disabled={page >= totalPages || totalItems === 0}
           onClick={() => onPageChange(page + 1)}
         >
-          <ChevronLeft size={16} aria-hidden="true" />
+          {isRtl ? (
+            <ChevronLeft size={16} aria-hidden="true" />
+          ) : (
+            <ChevronRight size={16} aria-hidden="true" />
+          )}
         </button>
       </div>
     </footer>

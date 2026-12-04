@@ -2,9 +2,8 @@ import './QueueArrivalDialog.css'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Check, Search, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { Dropdown } from 'primereact/dropdown'
-import { InputText } from 'primereact/inputtext'
 import { getPatients } from '../patients/api'
 import { getVisitDoctors, startVisit } from '../visits/api'
 
@@ -118,22 +117,6 @@ export function QueueArrivalDialog({
         >
           <div className="queue-arrival-fields">
             <label>
-              <span>{t('searchPatient')}</span>
-              <span className="queue-arrival-search">
-                <Search size={15} aria-hidden="true" />
-                <InputText
-                  value={search}
-                  className="auran-prime-field"
-                  autoFocus
-                  placeholder={t('search')}
-                  onChange={(event) => {
-                    setSearch(event.target.value)
-                    setPatientId('')
-                  }}
-                />
-              </span>
-            </label>
-            <label>
               <span>{t('patient')}</span>
               <Dropdown
                 className="auran-prime-field"
@@ -146,6 +129,7 @@ export function QueueArrivalDialog({
                 optionDisabled="disabled"
                 placeholder={t('selectPatient')}
                 filter
+                onFilter={(event) => setSearch(event.filter)}
                 aria-label={t('patient')}
                 onChange={(event) => setPatientId(event.value as string)}
               />

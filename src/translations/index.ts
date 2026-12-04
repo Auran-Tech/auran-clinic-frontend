@@ -20,8 +20,6 @@ import visitsEn from './visits/en.json'
 import visitsAr from './visits/ar.json'
 import platformEn from './platform/en.json'
 import platformAr from './platform/ar.json'
-import auditEn from './audit/en.json'
-import auditAr from './audit/ar.json'
 import pendingDocumentationEn from './pendingDocumentation/en.json'
 import pendingDocumentationAr from './pendingDocumentation/ar.json'
 import attachmentsEn from './attachments/en.json'
@@ -70,7 +68,6 @@ export const resources = {
     followUps: followUpsEn,
     visits: visitsEn,
     platform: platformEn,
-    audit: auditEn,
     pendingDocumentation: pendingDocumentationEn,
     attachments: attachmentsEn,
     clinicalOrderAttachments: clinicalOrderAttachmentsEn,
@@ -101,7 +98,6 @@ export const resources = {
     followUps: followUpsAr,
     visits: visitsAr,
     platform: platformAr,
-    audit: auditAr,
     pendingDocumentation: pendingDocumentationAr,
     attachments: attachmentsAr,
     clinicalOrderAttachments: clinicalOrderAttachmentsAr,
@@ -134,7 +130,6 @@ export const namespaces = [
   'followUps',
   'visits',
   'platform',
-  'audit',
   'pendingDocumentation',
   'attachments',
   'clinicalOrderAttachments',

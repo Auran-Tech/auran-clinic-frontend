@@ -1,3 +1,4 @@
+import { SelectField } from '../../components/shared/fields/SelectField'
 import './clinicalOrderAttachments.css'
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -88,7 +89,7 @@ export function ClinicalOrderAttachmentsPanel({ visitId }: { visitId: string }) 
         <div className="order-attachment-link-form">
           <label>
             <span>{t('orderSection')}</span>
-            <select
+            <SelectField
               value={sectionId}
               onChange={(event) => {
                 setSectionId(event.target.value)
@@ -105,12 +106,12 @@ export function ClinicalOrderAttachmentsPanel({ visitId }: { visitId: string }) 
                   {t(section.sectionType, { defaultValue: section.sectionType })})
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
 
           <label>
             <span>{t('patientAttachment')}</span>
-            <select
+            <SelectField
               value={fileId}
               disabled={!selectedSection}
               onChange={(event) => setFileId(event.target.value)}
@@ -123,7 +124,7 @@ export function ClinicalOrderAttachmentsPanel({ visitId }: { visitId: string }) 
                   {file.originalName}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
 
           <div className="actions">

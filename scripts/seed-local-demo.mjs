@@ -77,6 +77,22 @@ const seedPatients = [
   ['Demo Patient 18 - History', '01000001018', 'Male'],
   ['Demo Patient 19 - History', '01000001019', 'Female'],
   ['Demo Patient 20 - History', '01000001020', 'Male'],
+  ['Demo Patient 21 - Review', '01000001021', 'Female'],
+  ['Demo Patient 22 - Consultation', '01000001022', 'Male'],
+  ['Demo Patient 23 - Follow-up', '01000001023', 'Female'],
+  ['Demo Patient 24 - Screening', '01000001024', 'Male'],
+  ['Demo Patient 25 - Records', '01000001025', 'Female'],
+  ['Demo Patient 26 - Recheck', '01000001026', 'Male'],
+  ['Demo Patient 27 - Arrival', '01000001027', 'Female'],
+  ['Demo Patient 28 - Consultation', '01000001028', 'Male'],
+  ['Demo Patient 29 - History', '01000001029', 'Female'],
+  ['Demo Patient 30 - Reports', '01000001030', 'Male'],
+  ['Demo Patient 31 - Review', '01000001031', 'Female'],
+  ['Demo Patient 32 - Queue', '01000001032', 'Male'],
+  ['Demo Patient 33 - Follow-up', '01000001033', 'Female'],
+  ['Demo Patient 34 - Records', '01000001034', 'Male'],
+  ['Demo Patient 35 - Screening', '01000001035', 'Female'],
+  ['Demo Patient 36 - Recheck', '01000001036', 'Male'],
 ]
 
 const users = await call('/users')
@@ -200,7 +216,7 @@ for (const [name, phone, gender] of seedPatients) {
 
 if (canSeedVisits) {
   const visits = []
-  for (const [index, patient] of patients.slice(0, 12).entries()) {
+  for (const [index, patient] of patients.slice(0, 36).entries()) {
     const history = await call(
       `/visits/history?patientId=${encodeURIComponent(patient.id)}`,
     )
@@ -282,6 +298,14 @@ if (canSeedVisits) {
     [6, 'Pending'],
     [8, 'Pending'],
     [11, 'Draft'],
+    [15, 'Draft'],
+    [19, 'Pending'],
+    [23, 'Draft'],
+    [27, 'Pending'],
+    [30, 'Draft'],
+    [32, 'Pending'],
+    [34, 'Draft'],
+    [35, 'Pending'],
   ])
   for (const [index, desiredStatus] of documentationPlans) {
     const visit = visits[index]
@@ -307,6 +331,17 @@ if (canSeedVisits) {
     [9, localDate],
     [10, localDate],
     [11, offsetLocalDate(localDate, 1)],
+    [12, offsetLocalDate(localDate, -3)],
+    [14, offsetLocalDate(localDate, 2)],
+    [16, localDate],
+    [18, offsetLocalDate(localDate, 6)],
+    [21, offsetLocalDate(localDate, -2)],
+    [24, offsetLocalDate(localDate, 4)],
+    [26, localDate],
+    [29, offsetLocalDate(localDate, -1)],
+    [31, offsetLocalDate(localDate, 3)],
+    [33, localDate],
+    [35, offsetLocalDate(localDate, 7)],
   ]
   for (const [index, recommendedDate] of followUpPlans) {
     const visitId = visits[index].id ?? visits[index].visitId

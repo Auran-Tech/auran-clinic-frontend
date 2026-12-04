@@ -20,6 +20,7 @@
   "pendingDocs": "Pending documentation",
   "patients": "Patients",
   "summary": "Queue summary",
+  "currentQueue": "Current queue",
   "inFlow": "In flow",
   "averageWait": "Average wait",
   "activeStages": "Active stages",

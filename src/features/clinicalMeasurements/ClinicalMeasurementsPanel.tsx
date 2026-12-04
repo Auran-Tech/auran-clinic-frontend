@@ -1,3 +1,8 @@
+import { CheckboxField } from '../../components/shared/fields/CheckboxField'
+import { SelectField } from '../../components/shared/fields/SelectField'
+import { DateField } from '../../components/shared/fields/DateField'
+import { InputTextarea } from 'primereact/inputtextarea'
+import { InputText } from 'primereact/inputtext'
 import './clinicalMeasurements.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -186,7 +191,8 @@ function MeasurementFieldInput({
       return (
         <label>
           <span>{label}</span>
-          <input
+          <InputText
+            className="auran-prime-field"
             value={draft.text}
             disabled={disabled}
             onChange={(event) =>
@@ -200,7 +206,8 @@ function MeasurementFieldInput({
       return (
         <label className="full-width">
           <span>{label}</span>
-          <textarea
+          <InputTextarea
+            className="auran-prime-field"
             rows={3}
             value={draft.text}
             disabled={disabled}
@@ -215,9 +222,10 @@ function MeasurementFieldInput({
       return (
         <label>
           <span>{label}</span>
-          <input
+          <InputText
+            className="auran-prime-field"
             type="number"
-            value={draft.number}
+            value={String(draft.number)}
             disabled={disabled}
             onChange={(event) =>
               onChange((current) => ({ ...current, number: event.target.value }))
@@ -230,7 +238,7 @@ function MeasurementFieldInput({
       return (
         <label>
           <span>{label}</span>
-          <select
+          <SelectField
             value={draft.boolean}
             disabled={disabled}
             onChange={(event) =>
@@ -243,7 +251,7 @@ function MeasurementFieldInput({
             <option value="">{t('notRecorded')}</option>
             <option value="true">{t('yes')}</option>
             <option value="false">{t('no')}</option>
-          </select>
+          </SelectField>
         </label>
       )
 
@@ -251,13 +259,11 @@ function MeasurementFieldInput({
       return (
         <label>
           <span>{label}</span>
-          <input
-            type="date"
+          <DateField
+            ariaLabel={label}
             value={draft.date}
             disabled={disabled}
-            onChange={(event) =>
-              onChange((current) => ({ ...current, date: event.target.value }))
-            }
+            onChange={(date) => onChange((current) => ({ ...current, date }))}
           />
         </label>
       )
@@ -266,7 +272,7 @@ function MeasurementFieldInput({
       return (
         <label>
           <span>{label}</span>
-          <select
+          <SelectField
             value={draft.text}
             disabled={disabled}
             onChange={(event) =>
@@ -279,7 +285,7 @@ function MeasurementFieldInput({
                 {option.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </label>
       )
 
@@ -292,8 +298,7 @@ function MeasurementFieldInput({
               const checked = draft.multi.includes(option.value)
               return (
                 <label className="dynamic-option" key={option.id}>
-                  <input
-                    type="checkbox"
+                  <CheckboxField
                     checked={checked}
                     disabled={disabled}
                     onChange={() =>

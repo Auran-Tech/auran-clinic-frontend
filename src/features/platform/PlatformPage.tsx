@@ -1,10 +1,13 @@
+import { SelectField } from '../../components/shared/fields/SelectField'
+import { InputText } from 'primereact/inputtext'
 import './platform.css'
 import '../auth/auth.css'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Building2, CircleCheck, CirclePause } from 'lucide-react'
-import { KpiCard } from '../../components/ui/KpiCard'
+import { KpiCard } from '../../components/shared/kpi/KpiCard'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
 import { useAuth } from '../auth/AuthContext'
 import {
   connectionRestoredEvent,
@@ -298,7 +301,8 @@ export function PlatformPage() {
           <form className="auth-form" onSubmit={signIn}>
             <label>
               <span>{t('email')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 type="email"
                 required
                 autoComplete="username"
@@ -308,7 +312,8 @@ export function PlatformPage() {
             </label>
             <label>
               <span>{t('password')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 type="password"
                 required
                 autoComplete="current-password"
@@ -351,33 +356,33 @@ export function PlatformPage() {
   const activeCount = clinics.filter((clinic) => clinic.isActive).length
 
   return (
-    <main className="page-shell platform-page">
-      <section className="page-header">
-        <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
-          <h1>{t('clinicsTitle')}</h1>
-          <p className="muted">{t('clinicsSubtitle')}</p>
-        </div>
-        <div className="actions">
-          <button
-            className="button secondary"
-            onClick={() => void reload()}
-            disabled={busy}
-          >
-            {t('refresh')}
-          </button>
-          <button
-            className="button primary"
-            onClick={() => setShowProvision((v) => !v)}
-            disabled={busy}
-          >
-            {showProvision ? t('cancel') : t('provisionClinic')}
-          </button>
-          <button className="button secondary" onClick={() => void signOut()}>
-            {t('signOut')}
-          </button>
-        </div>
-      </section>
+    <main className="page-shell auran-workspace-page platform-page">
+      <PageHeader
+        eyebrow={t('eyebrow')}
+        title={t('clinicsTitle')}
+        subtitle={t('clinicsSubtitle')}
+        actions={
+          <div className="actions">
+            <button
+              className="button secondary"
+              onClick={() => void reload()}
+              disabled={busy}
+            >
+              {t('refresh')}
+            </button>
+            <button
+              className="button primary"
+              onClick={() => setShowProvision((v) => !v)}
+              disabled={busy}
+            >
+              {showProvision ? t('cancel') : t('provisionClinic')}
+            </button>
+            <button className="button secondary" onClick={() => void signOut()}>
+              {t('signOut')}
+            </button>
+          </div>
+        }
+      />
       {error && (
         <p className="field-error" role="alert">
           {error}
@@ -389,13 +394,33 @@ export function PlatformPage() {
           value={clinics.length}
           icon={Building2}
           tone="blue"
+          onClick={() => {
+            setClinicStatus('all')
+            setClinicPage(1)
+          }}
+          pressed={clinicStatus === 'all'}
         />
-        <KpiCard label={t('active')} value={activeCount} icon={CircleCheck} tone="teal" />
+        <KpiCard
+          label={t('active')}
+          value={activeCount}
+          icon={CircleCheck}
+          tone="teal"
+          onClick={() => {
+            setClinicStatus('active')
+            setClinicPage(1)
+          }}
+          pressed={clinicStatus === 'active'}
+        />
         <KpiCard
           label={t('suspended')}
           value={clinics.length - activeCount}
           icon={CirclePause}
           tone="amber"
+          onClick={() => {
+            setClinicStatus('suspended')
+            setClinicPage(1)
+          }}
+          pressed={clinicStatus === 'suspended'}
         />
       </section>
       {showProvision && (
@@ -405,7 +430,8 @@ export function PlatformPage() {
           <form className="patient-form" onSubmit={provision}>
             <label>
               <span>{t('clinicName')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 required
                 maxLength={200}
                 value={draft.name}
@@ -414,7 +440,8 @@ export function PlatformPage() {
             </label>
             <label>
               <span>{t('codePrefix')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 required
                 maxLength={20}
                 value={draft.codePrefix}
@@ -423,7 +450,7 @@ export function PlatformPage() {
             </label>
             <label>
               <span>{t('timeZoneIana')}</span>
-              <select
+              <SelectField
                 value={draft.timeZoneId ?? ''}
                 onChange={(e) => setDraft((v) => ({ ...v, timeZoneId: e.target.value }))}
               >
@@ -433,11 +460,12 @@ export function PlatformPage() {
                     {zone.displayName} ({zone.utcOffset})
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <label>
               <span>{t('patientNumberPrefix')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 value={draft.patientNumberPrefix ?? ''}
                 onChange={(e) =>
                   setDraft((v) => ({ ...v, patientNumberPrefix: e.target.value }))
@@ -446,7 +474,7 @@ export function PlatformPage() {
             </label>
             <label>
               <span>{t('locale')}</span>
-              <select
+              <SelectField
                 value={draft.locale ?? ''}
                 onChange={(e) => setDraft((v) => ({ ...v, locale: e.target.value }))}
               >
@@ -456,11 +484,12 @@ export function PlatformPage() {
                     {locale.displayName} — {locale.nativeName}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </label>
             <label>
               <span>{t('adminName')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 required
                 value={draft.admin.fullName}
                 onChange={(e) =>
@@ -473,7 +502,8 @@ export function PlatformPage() {
             </label>
             <label>
               <span>{t('adminEmail')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 required
                 type="email"
                 value={draft.admin.email}
@@ -487,7 +517,8 @@ export function PlatformPage() {
             </label>
             <label>
               <span>{t('adminPassword')}</span>
-              <input
+              <InputText
+                className="auran-prime-field"
                 required
                 type="password"
                 autoComplete="new-password"
@@ -532,7 +563,8 @@ export function PlatformPage() {
             <form className="patient-form" onSubmit={saveDetails}>
               <label>
                 <span>{t('clinicName')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   required
                   value={edit.name}
                   onChange={(e) => setEdit((v) => v && { ...v, name: e.target.value })}
@@ -540,7 +572,7 @@ export function PlatformPage() {
               </label>
               <label>
                 <span>{t('timeZone')}</span>
-                <select
+                <SelectField
                   value={edit.timeZoneId ?? ''}
                   onChange={(e) =>
                     setEdit((v) => v && { ...v, timeZoneId: e.target.value })
@@ -552,11 +584,12 @@ export function PlatformPage() {
                       {zone.displayName} ({zone.utcOffset})
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <label>
                 <span>{t('patientPrefix')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={edit.patientNumberPrefix ?? ''}
                   onChange={(e) =>
                     setEdit((v) => v && { ...v, patientNumberPrefix: e.target.value })
@@ -565,7 +598,8 @@ export function PlatformPage() {
               </label>
               <label>
                 <span>{t('phone')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   type="tel"
                   value={edit.phone ?? ''}
                   onChange={(e) => setEdit((v) => v && { ...v, phone: e.target.value })}
@@ -573,7 +607,8 @@ export function PlatformPage() {
               </label>
               <label>
                 <span>{t('email')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   type="email"
                   value={edit.email ?? ''}
                   onChange={(e) => setEdit((v) => v && { ...v, email: e.target.value })}
@@ -581,7 +616,8 @@ export function PlatformPage() {
               </label>
               <label>
                 <span>{t('website')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   type="url"
                   value={edit.website ?? ''}
                   onChange={(e) => setEdit((v) => v && { ...v, website: e.target.value })}
@@ -589,14 +625,15 @@ export function PlatformPage() {
               </label>
               <label>
                 <span>{t('address')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={edit.address ?? ''}
                   onChange={(e) => setEdit((v) => v && { ...v, address: e.target.value })}
                 />
               </label>
               <label>
                 <span>{t('locale')}</span>
-                <select
+                <SelectField
                   value={edit.locale ?? ''}
                   onChange={(e) => setEdit((v) => v && { ...v, locale: e.target.value })}
                 >
@@ -606,7 +643,7 @@ export function PlatformPage() {
                       {locale.displayName} — {locale.nativeName}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </label>
               <div className="actions full-width">
                 <button className="button primary" type="submit" disabled={busy}>
@@ -627,7 +664,7 @@ export function PlatformPage() {
           </span>
         </div>
         <div className="platform-list-filters">
-          <input
+          <InputText
             className="input"
             aria-label={t('searchClinics')}
             placeholder={t('searchPlaceholder')}
@@ -637,7 +674,7 @@ export function PlatformPage() {
               setClinicPage(1)
             }}
           />
-          <select
+          <SelectField
             aria-label={t('clinicStatus')}
             value={clinicStatus}
             onChange={(event) => {
@@ -648,7 +685,7 @@ export function PlatformPage() {
             <option value="all">{t('allStatuses')}</option>
             <option value="active">{t('active')}</option>
             <option value="suspended">{t('suspended')}</option>
-          </select>
+          </SelectField>
         </div>
         {clinics.length === 0 ? (
           <p className="state">{t('noClinics')}</p>

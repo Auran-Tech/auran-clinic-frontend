@@ -9,7 +9,7 @@
 }
 
 .visits-page h1 {
-  font-size: clamp(1.4rem, 1.6vw, 1.75rem);
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
 }
 
 .visits-kpis {
@@ -23,25 +23,6 @@
   overflow: hidden;
 }
 
-.visits-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
-  border-bottom: 1px solid var(--auran-border);
-}
-
-.visits-toolbar h2 {
-  margin: 0 0 3px;
-  font-size: 1rem;
-}
-
-.visits-toolbar p {
-  margin: 0;
-  font-size: 0.8rem;
-}
-
 .visits-toolbar-actions,
 .visits-filter-actions {
   display: flex;
@@ -50,20 +31,51 @@
   gap: 8px;
 }
 
-.visits-count {
-  padding: 5px 10px;
-  border: 1px solid var(--auran-border);
-  border-radius: 999px;
-  color: var(--auran-muted);
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
 .visits-table td small {
   display: block;
   margin-top: 3px;
   color: var(--auran-muted);
   font-size: 0.72rem;
+}
+
+.visits-table tbody tr:hover {
+  background: color-mix(in srgb, var(--auran-blue) 5%, var(--auran-surface));
+}
+
+.visits-patient {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  color: var(--auran-text);
+  text-decoration: none;
+}
+
+.visits-patient:hover strong {
+  color: var(--auran-blue);
+}
+
+.visits-patient > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.visits-patient small {
+  margin: 0 !important;
+}
+
+.visits-patient-avatar {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--auran-blue) 38%, var(--auran-border));
+  border-radius: 9px;
+  color: var(--auran-blue);
+  background: color-mix(in srgb, var(--auran-blue) 12%, var(--auran-surface));
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .visits-table time {
@@ -103,10 +115,6 @@
   background: #ef444420;
 }
 
-.visits-filter-dialog {
-  width: min(650px, calc(100vw - 24px));
-}
-
 .visits-filter-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -134,11 +142,6 @@
 }
 
 @media (max-width: 720px) {
-  .visits-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .visits-toolbar-actions {
     justify-content: flex-end;
   }

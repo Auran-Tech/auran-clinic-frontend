@@ -1,3 +1,4 @@
+import { InputText } from 'primereact/inputtext'
 import './auth.css'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
@@ -79,7 +80,12 @@ export function LoginPage() {
         >
           <label>
             <span>{t('email')}</span>
-            <input type="email" autoComplete="username" {...form.register('email')} />
+            <InputText
+              className="auran-prime-field"
+              type="email"
+              autoComplete="username"
+              {...form.register('email')}
+            />
             {form.formState.errors.email && (
               <small className="field-error">{form.formState.errors.email.message}</small>
             )}
@@ -87,7 +93,8 @@ export function LoginPage() {
 
           <label>
             <span>{t('password')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               type="password"
               autoComplete="current-password"
               {...form.register('password')}

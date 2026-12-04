@@ -1,3 +1,5 @@
+import { CheckboxField } from '../../components/shared/fields/CheckboxField'
+import { InputText } from 'primereact/inputtext'
 import './workflow.css'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -147,7 +149,8 @@ export function WorkflowConfigurationPanel() {
             <div className="workflow-status-form">
               <label>
                 <span>{t('code')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={newStatus.code}
                   onChange={(event) =>
                     setNewStatus((current) => ({ ...current, code: event.target.value }))
@@ -157,7 +160,8 @@ export function WorkflowConfigurationPanel() {
               </label>
               <label>
                 <span>{t('name')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={newStatus.name}
                   onChange={(event) =>
                     setNewStatus((current) => ({ ...current, name: event.target.value }))
@@ -167,7 +171,8 @@ export function WorkflowConfigurationPanel() {
               </label>
               <label>
                 <span>{t('color')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={newStatus.color}
                   onChange={(event) =>
                     setNewStatus((current) => ({ ...current, color: event.target.value }))
@@ -177,10 +182,11 @@ export function WorkflowConfigurationPanel() {
               </label>
               <label>
                 <span>{t('sortOrder')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   type="number"
                   min="0"
-                  value={newStatus.sortOrder}
+                  value={String(newStatus.sortOrder)}
                   onChange={(event) =>
                     setNewStatus((current) => ({
                       ...current,
@@ -190,8 +196,7 @@ export function WorkflowConfigurationPanel() {
                 />
               </label>
               <label className="inline-toggle">
-                <input
-                  type="checkbox"
+                <CheckboxField
                   checked={newStatus.isSystemFinal}
                   onChange={(event) =>
                     setNewStatus((current) => ({
@@ -275,7 +280,8 @@ export function WorkflowConfigurationPanel() {
               <div className="workflow-status-form">
                 <label>
                   <span>{t('code')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     value={editForm.code}
                     onChange={(event) =>
                       setEditForm((current) => ({ ...current, code: event.target.value }))
@@ -284,7 +290,8 @@ export function WorkflowConfigurationPanel() {
                 </label>
                 <label>
                   <span>{t('name')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     value={editForm.name}
                     onChange={(event) =>
                       setEditForm((current) => ({ ...current, name: event.target.value }))
@@ -293,7 +300,8 @@ export function WorkflowConfigurationPanel() {
                 </label>
                 <label>
                   <span>{t('color')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     value={editForm.color}
                     onChange={(event) =>
                       setEditForm((current) => ({
@@ -305,10 +313,11 @@ export function WorkflowConfigurationPanel() {
                 </label>
                 <label>
                   <span>{t('sortOrder')}</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     type="number"
                     min="0"
-                    value={editForm.sortOrder}
+                    value={String(editForm.sortOrder)}
                     onChange={(event) =>
                       setEditForm((current) => ({
                         ...current,
@@ -318,8 +327,7 @@ export function WorkflowConfigurationPanel() {
                   />
                 </label>
                 <label className="inline-toggle">
-                  <input
-                    type="checkbox"
+                  <CheckboxField
                     checked={editForm.isSystemFinal}
                     disabled={editing.isSystemFinal}
                     onChange={(event) =>
@@ -383,8 +391,7 @@ export function WorkflowConfigurationPanel() {
 
                         return (
                           <td key={toStatus.id}>
-                            <input
-                              type="checkbox"
+                            <CheckboxField
                               aria-label={t('transitionLabel', {
                                 from: fromStatus.name,
                                 to: toStatus.name,

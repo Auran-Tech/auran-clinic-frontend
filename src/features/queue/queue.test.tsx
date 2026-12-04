@@ -191,6 +191,27 @@ describe('QueuePage', () => {
     expect(screen.queryByText('Demo Two')).toBeNull()
   })
 
+  it('uses the last two KPI cards as direct queue filters', async () => {
+    mocks.permissions.add('Queue_View')
+    const entries = await mocks.getSortedQueue()
+    mocks.getSortedQueue.mockResolvedValue([
+      { ...entries[0], doctorId: null, doctorName: null },
+      entries[1],
+      { ...entries[0], queueEntryId: 'exited', patientName: 'Exited Patient', exitAtUtc: new Date().toISOString() },
+    ])
+    renderPage()
+    await screen.findByText('Exited Patient')
+
+    fireEvent.click(screen.getByRole('button', { name: /Active stages/ }))
+    expect(screen.getByRole('row', { name: /Demo One/ })).toBeTruthy()
+    expect(screen.queryByText('Exited Patient')).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /Assigned doctors/ }))
+    expect(screen.getByRole('row', { name: /Demo Two/ })).toBeTruthy()
+    expect(screen.queryByText('Demo One')).toBeNull()
+  })
+
   it('offers a list view with the existing workflow control', async () => {
     mocks.permissions.add('Queue_View')
     mocks.permissions.add('Queue_Move')
@@ -258,7 +279,7 @@ describe('QueuePage', () => {
     expect(within(exitedLane).getByText('Exited Patient')).toBeTruthy()
     expect(within(exitedLane).queryByRole('button', { name: 'Move' })).toBeNull()
     expect(
-      within(screen.getByText('In flow').closest('article')!).getByText('1'),
+      within(screen.getByText('In flow').closest('button')!).getByText('1'),
     ).toBeTruthy()
     expect(mocks.getSortedQueue).toHaveBeenCalledWith(
       { sortBy: 'stage', descending: false },

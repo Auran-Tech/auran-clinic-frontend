@@ -78,28 +78,6 @@
   font-weight: 400;
 }
 
-.queue-arrival-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 10px;
-  border: 1px solid var(--auran-border);
-  border-radius: 10px;
-  color: var(--auran-muted);
-  background: var(--auran-surface-soft);
-}
-
-.queue-arrival-search .p-inputtext {
-  padding-inline: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.queue-arrival-search .p-inputtext:focus {
-  outline: none;
-}
-
 .queue-arrival-footer {
   display: flex;
   justify-content: flex-end;

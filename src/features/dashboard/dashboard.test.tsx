@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DashboardPage } from './DashboardPage'
@@ -75,10 +75,16 @@ describe('DashboardPage permissions', () => {
     mocks.permissions.add('Visit_View')
     renderPage()
     expect(await screen.findByText('Visit completion')).toBeTruthy()
-    expect(screen.getByText('Visits during the week')).toBeTruthy()
+    expect(screen.getByText('Visit trend')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open visits' }).getAttribute('href')).toBe(
+      '/visits',
+    )
     expect(screen.queryByText('Time in flow')).toBeNull()
     expect(screen.queryByText('Follow-ups today')).toBeNull()
     expect(mocks.getActiveQueue).not.toHaveBeenCalled()
+    expect(
+      screen.getByRole('link', { name: 'Completed documentation' }).getAttribute('href'),
+    ).toBe('/visits?documentationStatus=Completed')
   })
 
   it('uses the same visit cohort for the completion percentage', async () => {
@@ -102,6 +108,38 @@ describe('DashboardPage permissions', () => {
     expect(card.textContent).toContain('50%')
     expect(card.textContent).toContain('of 4 visits started today')
     expect(card.textContent).not.toContain('125%')
+  })
+
+  it('requests the selected trend period without leaving the dashboard', async () => {
+    mocks.permissions.add('Reports_View')
+    mocks.permissions.add('Visit_View')
+    renderPage()
+
+    await waitFor(() =>
+      expect(mocks.getDashboardSummary).toHaveBeenCalledWith(
+        'Month',
+        undefined,
+        undefined,
+      ),
+    )
+
+    expect(await screen.findByRole('button', { name: '7 days' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '30 days' }))
+    await waitFor(() =>
+      expect(mocks.getDashboardSummary).toHaveBeenCalledWith(
+        'Month',
+        undefined,
+        undefined,
+      ),
+    )
+    fireEvent.click(screen.getByRole('button', { name: '12 months' }))
+    await waitFor(() =>
+      expect(mocks.getDashboardSummary).toHaveBeenCalledWith(
+        'Year',
+        undefined,
+        undefined,
+      ),
+    )
   })
 
   it('shows the queue metric only when Queue_View is granted', async () => {
@@ -134,5 +172,8 @@ describe('DashboardPage permissions', () => {
     expect(await screen.findByText(/Demo Patient/)).toBeTruthy()
     expect(screen.getByText('Demo Doctor')).toBeTruthy()
     expect(screen.getByText('Queue distribution')).toBeTruthy()
+    expect(screen.getByText('Demo Doctor').closest('a')?.getAttribute('href')).toBe(
+      '/queue?doctorId=doctor-1&view=list',
+    )
   })
 })

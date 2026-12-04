@@ -1,3 +1,6 @@
+import { CheckboxField } from '../../components/shared/fields/CheckboxField'
+import { InputText } from 'primereact/inputtext'
+import { ColorPicker } from 'primereact/colorpicker'
 import './workflow.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
@@ -32,7 +35,9 @@ export function WorkflowSettingsPanel() {
   })
 
   const [createDraft, setCreateDraft] = useState<WorkflowStatusInput>(emptyStatus)
-  const [statusDrafts, setStatusDrafts] = useState<Record<string, WorkflowStatusInput>>({})
+  const [statusDrafts, setStatusDrafts] = useState<Record<string, WorkflowStatusInput>>(
+    {},
+  )
   const [transitionKeys, setTransitionKeys] = useState<Set<string>>(new Set())
 
   useEffect(() => {
@@ -46,14 +51,16 @@ export function WorkflowSettingsPanel() {
 
     setTransitionKeys(
       new Set(
-        query.data.transitions.map(
-          (transition) => transitionKey(transition.fromStatusId, transition.toStatusId),
+        query.data.transitions.map((transition) =>
+          transitionKey(transition.fromStatusId, transition.toStatusId),
         ),
       ),
     )
   }, [query.data])
 
-  const syncConfiguration = (configuration: Awaited<ReturnType<typeof getWorkflowConfiguration>>) => {
+  const syncConfiguration = (
+    configuration: Awaited<ReturnType<typeof getWorkflowConfiguration>>,
+  ) => {
     queryClient.setQueryData(['workflow-config'], configuration)
   }
 
@@ -88,9 +95,10 @@ export function WorkflowSettingsPanel() {
   })
 
   const orderedStatuses = useMemo(
-    () => [...(query.data?.statuses ?? [])].sort(
-      (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
-    ),
+    () =>
+      [...(query.data?.statuses ?? [])].sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+      ),
     [query.data?.statuses],
   )
 
@@ -108,7 +116,9 @@ export function WorkflowSettingsPanel() {
       </div>
 
       {query.isLoading && <p className="state">Loading workflow configuration…</p>}
-      {query.isError && <p className="state error">Unable to load workflow configuration.</p>}
+      {query.isError && (
+        <p className="state error">Unable to load workflow configuration.</p>
+      )}
 
       {query.data && (
         <>
@@ -118,11 +128,15 @@ export function WorkflowSettingsPanel() {
 
               return (
                 <article className="workflow-status-card" key={status.id}>
-                  <div className="workflow-status-marker" style={{ background: draft.color }} />
+                  <div
+                    className="workflow-status-marker"
+                    style={{ background: draft.color }}
+                  />
 
                   <label>
                     <span>Code</span>
-                    <input
+                    <InputText
+                      className="auran-prime-field"
                       value={draft.code}
                       disabled={!canManage}
                       onChange={(event) =>
@@ -136,7 +150,8 @@ export function WorkflowSettingsPanel() {
 
                   <label>
                     <span>Name</span>
-                    <input
+                    <InputText
+                      className="auran-prime-field"
                       value={draft.name}
                       disabled={!canManage}
                       onChange={(event) =>
@@ -150,14 +165,14 @@ export function WorkflowSettingsPanel() {
 
                   <label>
                     <span>Color</span>
-                    <input
-                      type="color"
-                      value={draft.color}
+                    <ColorPicker
+                      format="hex"
+                      value={draft.color.replace('#', '')}
                       disabled={!canManage}
                       onChange={(event) =>
                         setStatusDrafts((current) => ({
                           ...current,
-                          [status.id]: { ...draft, color: event.target.value },
+                          [status.id]: { ...draft, color: `#${String(event.value)}` },
                         }))
                       }
                     />
@@ -165,23 +180,26 @@ export function WorkflowSettingsPanel() {
 
                   <label>
                     <span>Order</span>
-                    <input
+                    <InputText
+                      className="auran-prime-field"
                       type="number"
                       min="0"
-                      value={draft.sortOrder}
+                      value={String(draft.sortOrder)}
                       disabled={!canManage}
                       onChange={(event) =>
                         setStatusDrafts((current) => ({
                           ...current,
-                          [status.id]: { ...draft, sortOrder: Number(event.target.value) },
+                          [status.id]: {
+                            ...draft,
+                            sortOrder: Number(event.target.value),
+                          },
                         }))
                       }
                     />
                   </label>
 
                   <label className="inline-toggle workflow-final-toggle">
-                    <input
-                      type="checkbox"
+                    <CheckboxField
                       checked={draft.isSystemFinal}
                       disabled={!canManage || status.isSystemFinal}
                       onChange={(event) =>
@@ -196,7 +214,9 @@ export function WorkflowSettingsPanel() {
 
                   <div className="workflow-status-meta">
                     {status.isInUse && <span className="role-badge">In use</span>}
-                    {status.isSystemFinal && <span className="role-badge">Current final</span>}
+                    {status.isSystemFinal && (
+                      <span className="role-badge">Current final</span>
+                    )}
                   </div>
 
                   {canManage && (
@@ -204,7 +224,9 @@ export function WorkflowSettingsPanel() {
                       <button
                         className="button secondary"
                         disabled={updateMutation.isPending || !isValidStatusDraft(draft)}
-                        onClick={() => updateMutation.mutate({ id: status.id, input: draft })}
+                        onClick={() =>
+                          updateMutation.mutate({ id: status.id, input: draft })
+                        }
                       >
                         Save
                       </button>
@@ -232,40 +254,52 @@ export function WorkflowSettingsPanel() {
               <div className="workflow-create-grid">
                 <label>
                   <span>Code</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     value={createDraft.code}
                     onChange={(event) =>
-                      setCreateDraft((current) => ({ ...current, code: event.target.value }))
+                      setCreateDraft((current) => ({
+                        ...current,
+                        code: event.target.value,
+                      }))
                     }
                     placeholder="OBSERVATION"
                   />
                 </label>
                 <label>
                   <span>Name</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     value={createDraft.name}
                     onChange={(event) =>
-                      setCreateDraft((current) => ({ ...current, name: event.target.value }))
+                      setCreateDraft((current) => ({
+                        ...current,
+                        name: event.target.value,
+                      }))
                     }
                     placeholder="Observation"
                   />
                 </label>
                 <label>
                   <span>Color</span>
-                  <input
-                    type="color"
-                    value={createDraft.color}
+                  <ColorPicker
+                    format="hex"
+                    value={createDraft.color.replace('#', '')}
                     onChange={(event) =>
-                      setCreateDraft((current) => ({ ...current, color: event.target.value }))
+                      setCreateDraft((current) => ({
+                        ...current,
+                        color: `#${String(event.value)}`,
+                      }))
                     }
                   />
                 </label>
                 <label>
                   <span>Order</span>
-                  <input
+                  <InputText
+                    className="auran-prime-field"
                     type="number"
                     min="0"
-                    value={createDraft.sortOrder}
+                    value={String(createDraft.sortOrder)}
                     onChange={(event) =>
                       setCreateDraft((current) => ({
                         ...current,
@@ -275,8 +309,7 @@ export function WorkflowSettingsPanel() {
                   />
                 </label>
                 <label className="inline-toggle">
-                  <input
-                    type="checkbox"
+                  <CheckboxField
                     checked={createDraft.isSystemFinal}
                     onChange={(event) =>
                       setCreateDraft((current) => ({
@@ -290,7 +323,9 @@ export function WorkflowSettingsPanel() {
                 <div className="actions">
                   <button
                     className="button primary"
-                    disabled={createMutation.isPending || !isValidStatusDraft(createDraft)}
+                    disabled={
+                      createMutation.isPending || !isValidStatusDraft(createDraft)
+                    }
                     onClick={() => createMutation.mutate(createDraft)}
                   >
                     {createMutation.isPending ? 'Adding…' : 'Add stage'}
@@ -338,9 +373,9 @@ export function WorkflowSettingsPanel() {
                         const isSelf = from.id === to.id
                         return (
                           <td key={to.id}>
-                            <input
+                            <CheckboxField
                               className="workflow-transition-checkbox"
-                              type="checkbox"
+
                               aria-label={`${from.name} to ${to.name}`}
                               checked={!isSelf && transitionKeys.has(key)}
                               disabled={!canManage || isSelf || from.isSystemFinal}
@@ -368,7 +403,8 @@ export function WorkflowSettingsPanel() {
             deleteMutation.isError ||
             transitionsMutation.isError) && (
             <p className="field-error">
-              Unable to apply the workflow change. Final-stage or historical-use protections may apply.
+              Unable to apply the workflow change. Final-stage or historical-use
+              protections may apply.
             </p>
           )}
         </>
@@ -394,8 +430,8 @@ function transitionKey(fromStatusId: string, toStatusId: string) {
 function isValidStatusDraft(status: WorkflowStatusInput) {
   return Boolean(
     /^[A-Za-z0-9_]+$/.test(status.code.trim()) &&
-      status.name.trim() &&
-      /^#[0-9A-Fa-f]{6}$/.test(status.color) &&
-      status.sortOrder >= 0,
+    status.name.trim() &&
+    /^#[0-9A-Fa-f]{6}$/.test(status.color) &&
+    status.sortOrder >= 0,
   )
 }

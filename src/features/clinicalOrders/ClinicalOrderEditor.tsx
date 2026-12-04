@@ -1,3 +1,4 @@
+import { InputTextarea } from 'primereact/inputtextarea'
 import './clinicalOrders.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
@@ -127,7 +128,8 @@ export function ClinicalOrderEditor({ visitId }: ClinicalOrderEditorProps) {
                 {definition.sectionType === 'Structured' ? (
                   <label>
                     <span>{t('items')}</span>
-                    <textarea
+                    <InputTextarea
+                      className="auran-prime-field"
                       rows={5}
                       value={draft.itemsText}
                       disabled={!canEdit}
@@ -146,7 +148,8 @@ export function ClinicalOrderEditor({ visitId }: ClinicalOrderEditorProps) {
                 ) : (
                   <label>
                     <span>{t('content')}</span>
-                    <textarea
+                    <InputTextarea
+                      className="auran-prime-field"
                       rows={5}
                       value={draft.textValue}
                       disabled={!canEdit}

@@ -1,3 +1,6 @@
+import { CheckboxField } from '../../components/shared/fields/CheckboxField'
+import { SelectField } from '../../components/shared/fields/SelectField'
+import { InputText } from 'primereact/inputtext'
 import '../configuration/configuration.css'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -87,11 +90,15 @@ export function ClinicalFieldConfigurationPanel() {
         <div className="profile-config-create-row">
           <label>
             <span>{t('newField')}</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} />
+            <InputText
+              className="auran-prime-field"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
           <label>
             <span>{t('type')}</span>
-            <select
+            <SelectField
               value={fieldType}
               onChange={(event) => setFieldType(event.target.value)}
             >
@@ -100,11 +107,12 @@ export function ClinicalFieldConfigurationPanel() {
                   {t(type)}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label>
             <span>{t('unit')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               value={unit}
               onChange={(event) => setUnit(event.target.value)}
               placeholder={t('unitExample')}
@@ -112,10 +120,11 @@ export function ClinicalFieldConfigurationPanel() {
           </label>
           <label>
             <span>{t('sortOrder')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               type="number"
               min="0"
-              value={sortOrder}
+              value={String(sortOrder)}
               onChange={(event) => setSortOrder(Number(event.target.value))}
             />
           </label>
@@ -228,11 +237,15 @@ function ClinicalFieldEditor({
         <div className="profile-config-field-form">
           <label>
             <span>{t('name')}</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} />
+            <InputText
+              className="auran-prime-field"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
           <label>
             <span>{t('type')}</span>
-            <select
+            <SelectField
               value={fieldType}
               disabled={field.hasMeasurements}
               onChange={(event) => setFieldType(event.target.value)}
@@ -242,24 +255,28 @@ function ClinicalFieldEditor({
                   {t(type)}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label>
             <span>{t('unit')}</span>
-            <input value={unit} onChange={(event) => setUnit(event.target.value)} />
+            <InputText
+              className="auran-prime-field"
+              value={unit}
+              onChange={(event) => setUnit(event.target.value)}
+            />
           </label>
           <label>
             <span>{t('sortOrder')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               type="number"
               min="0"
-              value={sortOrder}
+              value={String(sortOrder)}
               onChange={(event) => setSortOrder(Number(event.target.value))}
             />
           </label>
           <label className="inline-toggle">
-            <input
-              type="checkbox"
+            <CheckboxField
               checked={isEnabled}
               onChange={(event) => setIsEnabled(event.target.checked)}
             />
@@ -292,24 +309,27 @@ function ClinicalFieldEditor({
             <div className="profile-config-option-form">
               <label>
                 <span>{t('label')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={optionLabel}
                   onChange={(event) => setOptionLabel(event.target.value)}
                 />
               </label>
               <label>
                 <span>{t('value')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={optionValue}
                   onChange={(event) => setOptionValue(event.target.value)}
                 />
               </label>
               <label>
                 <span>{t('order')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   type="number"
                   min="0"
-                  value={optionSortOrder}
+                  value={String(optionSortOrder)}
                   onChange={(event) => setOptionSortOrder(Number(event.target.value))}
                 />
               </label>
@@ -399,22 +419,25 @@ function ClinicalFieldOptionEditor({
 
   return (
     <div className="profile-config-option-editor">
-      <input
+      <InputText
+        className="auran-prime-field"
         aria-label={t('optionLabel')}
         value={label}
         onChange={(event) => setLabel(event.target.value)}
       />
-      <input
+      <InputText
+        className="auran-prime-field"
         aria-label={t('optionValue')}
         value={value}
         disabled={hasMeasurements}
         onChange={(event) => setValue(event.target.value)}
       />
-      <input
+      <InputText
+        className="auran-prime-field"
         aria-label={t('optionSortOrder')}
         type="number"
         min="0"
-        value={sortOrder}
+        value={String(sortOrder)}
         onChange={(event) => setSortOrder(Number(event.target.value))}
       />
       <div className="actions">

@@ -1,3 +1,6 @@
+import { SelectField } from '../../components/shared/fields/SelectField'
+import { CheckboxField } from '../../components/shared/fields/CheckboxField'
+import { InputText } from 'primereact/inputtext'
 import '../configuration/configuration.css'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -79,14 +82,19 @@ export function PatientProfileConfigurationPanel() {
         <div className="profile-config-create-row">
           <label>
             <span>{t('newSectionName')}</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} />
+            <InputText
+              className="auran-prime-field"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
           <label>
             <span>{t('sortOrder')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               type="number"
               min="0"
-              value={sortOrder}
+              value={String(sortOrder)}
               onChange={(event) => setSortOrder(Number(event.target.value))}
             />
           </label>
@@ -196,20 +204,24 @@ function SectionEditor({
         <div className="profile-config-section-form">
           <label>
             <span>{t('sectionName')}</span>
-            <input value={name} onChange={(event) => setName(event.target.value)} />
+            <InputText
+              className="auran-prime-field"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
           <label>
             <span>{t('sortOrder')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               type="number"
               min="0"
-              value={sortOrder}
+              value={String(sortOrder)}
               onChange={(event) => setSortOrder(Number(event.target.value))}
             />
           </label>
           <label className="inline-toggle">
-            <input
-              type="checkbox"
+            <CheckboxField
               checked={isEnabled}
               disabled={section.isSystem}
               onChange={(event) => setIsEnabled(event.target.checked)}
@@ -236,14 +248,15 @@ function SectionEditor({
         <div className="profile-config-new-field">
           <label>
             <span>{t('newFieldLabel')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               value={fieldLabel}
               onChange={(event) => setFieldLabel(event.target.value)}
             />
           </label>
           <label>
             <span>{t('fieldType')}</span>
-            <select
+            <SelectField
               value={fieldType}
               onChange={(event) => setFieldType(event.target.value)}
             >
@@ -252,20 +265,20 @@ function SectionEditor({
                   {t(type)}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label>
             <span>{t('sortOrder')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               type="number"
               min="0"
-              value={fieldSortOrder}
+              value={String(fieldSortOrder)}
               onChange={(event) => setFieldSortOrder(Number(event.target.value))}
             />
           </label>
           <label className="inline-toggle">
-            <input
-              type="checkbox"
+            <CheckboxField
               checked={fieldRequired}
               onChange={(event) => setFieldRequired(event.target.checked)}
             />
@@ -381,11 +394,15 @@ function FieldEditor({
         <div className="profile-config-field-form">
           <label>
             <span>{t('label')}</span>
-            <input value={label} onChange={(event) => setLabel(event.target.value)} />
+            <InputText
+              className="auran-prime-field"
+              value={label}
+              onChange={(event) => setLabel(event.target.value)}
+            />
           </label>
           <label>
             <span>{t('type')}</span>
-            <select
+            <SelectField
               value={fieldType}
               disabled={field.hasValues}
               onChange={(event) => setFieldType(event.target.value)}
@@ -395,28 +412,27 @@ function FieldEditor({
                   {t(type)}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </label>
           <label>
             <span>{t('sortOrder')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               type="number"
               min="0"
-              value={sortOrder}
+              value={String(sortOrder)}
               onChange={(event) => setSortOrder(Number(event.target.value))}
             />
           </label>
           <label className="inline-toggle">
-            <input
-              type="checkbox"
+            <CheckboxField
               checked={isRequired}
               onChange={(event) => setIsRequired(event.target.checked)}
             />
             <span>{t('required')}</span>
           </label>
           <label className="inline-toggle">
-            <input
-              type="checkbox"
+            <CheckboxField
               checked={isEnabled}
               onChange={(event) => setIsEnabled(event.target.checked)}
             />
@@ -449,24 +465,27 @@ function FieldEditor({
             <div className="profile-config-option-form">
               <label>
                 <span>{t('label')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={optionLabel}
                   onChange={(event) => setOptionLabel(event.target.value)}
                 />
               </label>
               <label>
                 <span>{t('value')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   value={optionValue}
                   onChange={(event) => setOptionValue(event.target.value)}
                 />
               </label>
               <label>
                 <span>{t('order')}</span>
-                <input
+                <InputText
+                  className="auran-prime-field"
                   type="number"
                   min="0"
-                  value={optionSortOrder}
+                  value={String(optionSortOrder)}
                   onChange={(event) => setOptionSortOrder(Number(event.target.value))}
                 />
               </label>
@@ -556,22 +575,25 @@ function OptionEditor({
 
   return (
     <div className="profile-config-option-editor">
-      <input
+      <InputText
+        className="auran-prime-field"
         aria-label={t('optionLabel')}
         value={label}
         onChange={(event) => setLabel(event.target.value)}
       />
-      <input
+      <InputText
+        className="auran-prime-field"
         aria-label={t('optionValue')}
         value={value}
         disabled={fieldHasValues}
         onChange={(event) => setValue(event.target.value)}
       />
-      <input
+      <InputText
+        className="auran-prime-field"
         aria-label={t('optionSortOrder')}
         type="number"
         min="0"
-        value={sortOrder}
+        value={String(sortOrder)}
         onChange={(event) => setSortOrder(Number(event.target.value))}
       />
       <div className="actions">

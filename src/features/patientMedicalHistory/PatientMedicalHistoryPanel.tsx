@@ -1,3 +1,4 @@
+import { InputText } from 'primereact/inputtext'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -128,13 +129,15 @@ export function PatientMedicalHistoryPanel({ patientId }: { patientId: string })
           >
             {canEdit && (
               <div className="medical-history-form">
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('conditionName')}
                   placeholder={t('conditionName')}
                   value={conditionName}
                   onChange={(event) => setConditionName(event.target.value)}
                 />
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('conditionNotes')}
                   placeholder={t('optionalNotes')}
                   value={conditionNotes}
@@ -169,19 +172,22 @@ export function PatientMedicalHistoryPanel({ patientId }: { patientId: string })
           >
             {canEdit && (
               <div className="medical-history-form">
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('allergyName')}
                   placeholder={t('allergyName')}
                   value={allergyName}
                   onChange={(event) => setAllergyName(event.target.value)}
                 />
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('allergyReaction')}
                   placeholder={t('optionalReaction')}
                   value={allergyReaction}
                   onChange={(event) => setAllergyReaction(event.target.value)}
                 />
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('allergyNotes')}
                   placeholder={t('optionalNotes')}
                   value={allergyNotes}
@@ -215,19 +221,22 @@ export function PatientMedicalHistoryPanel({ patientId }: { patientId: string })
           >
             {canEdit && (
               <div className="medical-history-form">
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('medicationName')}
                   placeholder={t('medicationName')}
                   value={medicationName}
                   onChange={(event) => setMedicationName(event.target.value)}
                 />
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('medicationDosage')}
                   placeholder={t('optionalDosage')}
                   value={medicationDosage}
                   onChange={(event) => setMedicationDosage(event.target.value)}
                 />
-                <input
+                <InputText
+                  className="auran-prime-field"
                   aria-label={t('medicationNotes')}
                   placeholder={t('optionalNotes')}
                   value={medicationNotes}

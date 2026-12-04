@@ -36,11 +36,8 @@
   object-fit: cover;
 }
 
-.profile-photo-input {
-  display: none;
-}
-
-.profile-photo-button {
+.profile-photo-upload,
+.profile-photo-upload .p-button {
   width: 100%;
 }
 

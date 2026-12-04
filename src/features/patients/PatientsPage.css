@@ -54,7 +54,7 @@
 
 .patients-heading-row h1 {
   margin: 0 0 5px;
-  font-size: clamp(1.4rem, 1.6vw, 1.75rem);
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
 }
 
 .patients-heading-row p {
@@ -73,18 +73,6 @@
 
 .patients-card {
   min-width: 0;
-  padding: 16px;
-}
-
-.patients-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 56px;
-  padding: 8px 10px;
-  border: 1px solid var(--auran-border);
-  border-radius: 17px;
 }
 
 .patients-filter-button {
@@ -125,10 +113,6 @@
   padding: 26px 15px;
   color: var(--auran-muted);
   text-align: center;
-}
-
-.patients-table-wrap {
-  margin: 10px 12px 0;
 }
 
 .patients-table {

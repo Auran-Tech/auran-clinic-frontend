@@ -1,23 +1,34 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import './followUps.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   CalendarDays,
   CircleCheck,
   Clock3,
+  LayoutGrid,
+  List,
   ListFilter,
+  Stethoscope,
   TriangleAlert,
+  UserRound,
 } from 'lucide-react'
-import { Dialog } from 'primereact/dialog'
 import { Dropdown } from 'primereact/dropdown'
 import { InputText } from 'primereact/inputtext'
-import { KpiCard } from '../../components/ui/KpiCard'
-import { TablePagination } from '../../components/ui/DataTable'
+import { Menu } from 'primereact/menu'
+import { KpiCard } from '../../components/shared/kpi/KpiCard'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
+import { SectionPanel } from '../../components/shared/layout/SectionPanel'
+import {
+  DataTable,
+  TablePagination,
+  type DataTableColumn,
+} from '../../components/shared/tables/DataTable'
 import { useAuth } from '../auth/AuthContext'
 import { cancelFollowUp, completeFollowUp, getFollowUps } from './api'
-import type { FollowUpBucket } from './types'
+import type { FollowUp, FollowUpBucket } from './types'
 
 interface Filters {
   search: string
@@ -26,6 +37,21 @@ interface Filters {
 }
 
 const emptyFilters: Filters = { search: '', doctorId: '', bucket: 'All' }
+
+function filtersFromRoute(params: URLSearchParams): Filters {
+  const bucket = params.get('bucket')
+  return {
+    search: params.get('search') ?? '',
+    doctorId: params.get('doctorId') ?? '',
+    bucket:
+      bucket === 'Today' ||
+      bucket === 'Upcoming' ||
+      bucket === 'Overdue' ||
+      bucket === 'Completed'
+        ? bucket
+        : 'All',
+  }
+}
 const summary = [
   { bucket: 'Today', icon: Clock3, tone: 'amber' },
   { bucket: 'Upcoming', icon: CalendarDays, tone: 'blue' },
@@ -46,15 +72,73 @@ function displayDate(value: string | null | undefined, language: string) {
       }).format(date)
 }
 
+function FollowUpActions({
+  item,
+  canManage,
+  disabled,
+  onComplete,
+  onCancel,
+}: {
+  item: FollowUp
+  canManage: boolean
+  disabled: boolean
+  onComplete: () => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation('followUps')
+  const navigate = useNavigate()
+  const menu = useRef<Menu>(null)
+  const items = [
+    ...(item.status === 'Open' && canManage
+      ? [
+          { label: t('complete'), disabled, command: onComplete },
+          { label: t('cancel'), disabled, command: onCancel },
+        ]
+      : []),
+    { label: t('viewPatient'), command: () => navigate(`/patients/${item.patientId}`) },
+  ]
+
+  return (
+    <div className="follow-ups-row-actions">
+      <Menu model={items} popup ref={menu} />
+      <button
+        className="button secondary"
+        type="button"
+        aria-label={`${t('actions')}: ${item.patientName}`}
+        aria-haspopup="menu"
+        onClick={(event) => menu.current?.toggle(event)}
+      >
+        {t('actions')}
+      </button>
+    </div>
+  )
+}
+
 export function FollowUpsPage() {
   const { t, i18n } = useTranslation('followUps')
   const auth = useAuth()
   const queryClient = useQueryClient()
-  const [filters, setFilters] = useState<Filters>(emptyFilters)
-  const [draft, setDraft] = useState<Filters>(emptyFilters)
+  const [searchParams] = useSearchParams()
+  const routeKey = searchParams.toString()
+  const [filters, setFilters] = useState<Filters>(() => filtersFromRoute(searchParams))
+  const [draft, setDraft] = useState<Filters>(() => filtersFromRoute(searchParams))
   const [filterOpen, setFilterOpen] = useState(false)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
+  const [view, setView] = useState<'list' | 'grid'>('list')
+  const [sort, setSort] = useState<{
+    field: 'patientName' | 'doctorName' | 'recommendedDate' | 'bucket'
+    descending: boolean
+  }>({
+    field: 'recommendedDate',
+    descending: false,
+  })
+  useEffect(() => {
+    const next = filtersFromRoute(new URLSearchParams(routeKey))
+    setFilters(next)
+    setDraft(next)
+    setPage(1)
+  }, [routeKey])
 
   const query = useQuery({
     queryKey: ['follow-ups', 'All'],
@@ -78,16 +162,23 @@ export function FollowUpsPage() {
       .sort((a, b) => a.label.localeCompare(b.label)),
   ]
   const search = filters.search.trim().toLocaleLowerCase()
-  const filtered = followUps.filter(
-    (item) =>
-      (filters.bucket === 'All' || item.bucket === filters.bucket) &&
-      (!filters.doctorId || item.doctorId === filters.doctorId) &&
-      (!search ||
-        [item.id, item.patientName, item.patientNumber, item.recommendation]
-          .join(' ')
-          .toLocaleLowerCase()
-          .includes(search)),
-  )
+  const filtered = followUps
+    .filter(
+      (item) =>
+        (filters.bucket === 'All' || item.bucket === filters.bucket) &&
+        (!filters.doctorId || item.doctorId === filters.doctorId) &&
+        (!search ||
+          [item.id, item.patientName, item.patientNumber, item.recommendation]
+            .join(' ')
+            .toLocaleLowerCase()
+            .includes(search)),
+    )
+    .sort((left, right) => {
+      const first = String(left[sort.field] ?? '')
+      const second = String(right[sort.field] ?? '')
+      const comparison = first.localeCompare(second, i18n.language)
+      return sort.descending ? -comparison : comparison
+    })
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const currentPage = Math.min(page, totalPages)
   const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
@@ -98,6 +189,42 @@ export function FollowUpsPage() {
     Number(Boolean(filters.doctorId)) +
     Number(filters.bucket !== 'All')
   const pendingAction = completeMutation.isPending || cancelMutation.isPending
+  const columns: DataTableColumn[] = [
+    { key: 'patientName', label: t('patient') },
+    { key: 'recommendation', label: t('recommendation') },
+    { key: 'doctorName', label: t('doctor') },
+    { key: 'recommendedDate', label: t('recommendedDate') },
+    { key: 'bucket', label: t('status') },
+    { key: 'actions', label: t('actions') },
+  ].map((column) => {
+    if (!['patientName', 'doctorName', 'recommendedDate', 'bucket'].includes(column.key))
+      return column
+    const field = column.key as typeof sort.field
+    return {
+      ...column,
+      sortDirection:
+        sort.field === field ? (sort.descending ? 'descending' : 'ascending') : 'none',
+      onSort: () => {
+        setSort((current) => ({
+          field,
+          descending: current.field === field && !current.descending,
+        }))
+        setPage(1)
+      },
+    }
+  })
+
+  function actionButtons(item: FollowUp) {
+    return (
+      <FollowUpActions
+        item={item}
+        canManage={auth.hasPermission('FollowUp_Manage')}
+        disabled={pendingAction}
+        onComplete={() => completeMutation.mutate(item.id)}
+        onCancel={() => cancelMutation.mutate(item.id)}
+      />
+    )
+  }
 
   function applyFilters(next: Filters) {
     setFilters(next)
@@ -115,14 +242,8 @@ export function FollowUpsPage() {
   }
 
   return (
-    <main className="page-shell follow-ups-page">
-      <section className="page-header">
-        <div>
-          <p className="eyebrow">{t('eyebrow')}</p>
-          <h1>{t('title')}</h1>
-          <p className="muted">{t('subtitle')}</p>
-        </div>
-      </section>
+    <main className="page-shell auran-workspace-page follow-ups-page">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
 
       <section className="follow-ups-kpis" aria-label={t('statusFilter')}>
         {summary.map(({ bucket, icon, tone }) => (
@@ -143,16 +264,28 @@ export function FollowUpsPage() {
         ))}
       </section>
 
-      <section className="panel follow-ups-panel">
-        <div className="follow-ups-toolbar">
-          <div>
-            <h2>{t('listTitle')}</h2>
-            <p className="muted">{t('listSubtitle')}</p>
-          </div>
+      <SectionPanel
+        title={t('listTitle')}
+        subtitle={t('listSubtitle')}
+        className="follow-ups-panel"
+        actions={
           <div className="follow-ups-toolbar-actions">
-            <span className="follow-ups-count">
-              {filtered.length} {t('results')}
-            </span>
+            <div className="follow-ups-view-switch" role="group" aria-label={t('view')}>
+              <button
+                type="button"
+                aria-pressed={view === 'list'}
+                onClick={() => setView('list')}
+              >
+                <List size={15} aria-hidden="true" /> {t('list')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === 'grid'}
+                onClick={() => setView('grid')}
+              >
+                <LayoutGrid size={15} aria-hidden="true" /> {t('grid')}
+              </button>
+            </div>
             {filterCount > 0 && (
               <button
                 className="button secondary"
@@ -175,8 +308,8 @@ export function FollowUpsPage() {
               {filterCount ? ` (${filterCount})` : ''}
             </button>
           </div>
-        </div>
-
+        }
+      >
         {query.isLoading && <p className="state">{t('loading')}</p>}
         {query.isError && <p className="state error">{t('loadError')}</p>}
         {(completeMutation.isError || cancelMutation.isError) && (
@@ -188,35 +321,23 @@ export function FollowUpsPage() {
           <p className="state">{t('empty', { bucket: t(filters.bucket) })}</p>
         )}
 
-        {visible.length > 0 && (
-          <div className="follow-ups-list">
+        {visible.length > 0 && view === 'list' && (
+          <DataTable columns={columns} className="follow-ups-table">
             {visible.map((item) => (
-              <article className="follow-ups-row" key={item.id}>
-                <div className="follow-ups-main">
-                  <div className="follow-ups-title">
-                    <strong>{item.recommendation}</strong>
-                    <span className="mono" dir="ltr">
-                      {item.id}
-                    </span>
-                  </div>
-                  <Link className="patient-link" to={`/patients/${item.patientId}`}>
-                    {item.patientName}
-                    <small className="mono" dir="ltr">
-                      {item.patientNumber}
-                    </small>
+              <tr key={item.id}>
+                <td>
+                  <Link
+                    className="follow-ups-table-patient"
+                    to={`/patients/${item.patientId}`}
+                  >
+                    <strong>{item.patientName}</strong>
+                    <small dir="ltr">{item.patientNumber}</small>
                   </Link>
-                </div>
-                <div className="follow-ups-meta">
-                  <small>{t('doctor')}</small>
-                  <strong>{item.doctorName}</strong>
-                </div>
-                <div className="follow-ups-meta">
-                  <small>{t('recommendedDate')}</small>
-                  <strong dir="auto">
-                    {displayDate(item.recommendedDate, i18n.language)}
-                  </strong>
-                </div>
-                <div className="follow-ups-status-actions">
+                </td>
+                <td>{item.recommendation}</td>
+                <td>{item.doctorName}</td>
+                <td>{displayDate(item.recommendedDate, i18n.language)}</td>
+                <td>
                   <span
                     className={`follow-ups-status follow-ups-status-${item.bucket.toLowerCase()}`}
                   >
@@ -224,27 +345,65 @@ export function FollowUpsPage() {
                       ? t('Cancelled')
                       : t(item.bucket as FollowUpBucket, { defaultValue: item.bucket })}
                   </span>
-                  {item.status === 'Open' && auth.hasPermission('FollowUp_Manage') && (
-                    <div className="follow-ups-row-actions">
-                      <button
-                        className="button secondary"
-                        type="button"
-                        disabled={pendingAction}
-                        onClick={() => completeMutation.mutate(item.id)}
-                      >
-                        {t('complete')}
-                      </button>
-                      <button
-                        className="button danger"
-                        type="button"
-                        disabled={pendingAction}
-                        onClick={() => cancelMutation.mutate(item.id)}
-                      >
-                        {t('cancel')}
-                      </button>
+                </td>
+                <td>{actionButtons(item)}</td>
+              </tr>
+            ))}
+          </DataTable>
+        )}
+        {visible.length > 0 && view === 'grid' && (
+          <div className="follow-ups-list">
+            {visible.map((item) => (
+              <article className="follow-ups-row" key={item.id}>
+                <div className="follow-ups-row-heading">
+                  <div className="follow-ups-row-title">
+                    <span className="follow-ups-row-icon" aria-hidden="true">
+                      <CalendarDays size={18} />
+                    </span>
+                    <div>
+                      <strong>{item.recommendation}</strong>
                     </div>
-                  )}
+                  </div>
+                  <span
+                    className={`follow-ups-status follow-ups-status-${item.bucket.toLowerCase()}`}
+                  >
+                    {item.status === 'Cancelled'
+                      ? t('Cancelled')
+                      : t(item.bucket as FollowUpBucket, { defaultValue: item.bucket })}
+                  </span>
                 </div>
+                <div className="follow-ups-row-details">
+                  <Link
+                    className="follow-ups-detail follow-ups-patient"
+                    to={`/patients/${item.patientId}`}
+                  >
+                    <UserRound size={16} aria-hidden="true" />
+                    <span>
+                      <small>{t('patient')}</small>
+                      <strong>{item.patientName}</strong>
+                      <small className="mono" dir="ltr">
+                        {item.patientNumber}
+                      </small>
+                    </span>
+                  </Link>
+                  <div className="follow-ups-detail">
+                    <Stethoscope size={16} aria-hidden="true" />
+                    <span>
+                      <small>{t('doctor')}</small>
+                      <strong>{item.doctorName}</strong>
+                    </span>
+                  </div>
+                  <div className="follow-ups-detail">
+                    <Clock3 size={16} aria-hidden="true" />
+                    <span>
+                      <small>{t('recommendedDate')}</small>
+                      <strong dir="auto">
+                        {displayDate(item.recommendedDate, i18n.language)}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+                <div className="follow-ups-row-footer">{actionButtons(item)}</div>
               </article>
             ))}
           </div>
@@ -273,13 +432,12 @@ export function FollowUpsPage() {
             }}
           />
         )}
-      </section>
+      </SectionPanel>
 
-      <Dialog
+      <FilterDialog
         header={t('filters')}
         visible={filterOpen}
         modal
-        className="follow-ups-filter-dialog"
         onHide={() => setFilterOpen(false)}
       >
         <div className="follow-ups-filter-fields">
@@ -342,7 +500,7 @@ export function FollowUpsPage() {
             </button>
           </div>
         </div>
-      </Dialog>
+      </FilterDialog>
     </main>
   )
 }

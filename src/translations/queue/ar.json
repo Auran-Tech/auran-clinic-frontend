@@ -20,6 +20,7 @@
   "pendingDocs": "التوثيق المعلق",
   "patients": "المرضى",
   "summary": "ملخص قائمة الانتظار",
+  "currentQueue": "قائمة الانتظار الحالية",
   "inFlow": "داخل المسار",
   "averageWait": "متوسط الانتظار",
   "activeStages": "المراحل النشطة",

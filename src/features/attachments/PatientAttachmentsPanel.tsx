@@ -1,3 +1,6 @@
+import { InputTextarea } from 'primereact/inputtextarea'
+import { InputText } from 'primereact/inputtext'
+import { FileUpload } from 'primereact/fileupload'
 import './attachments.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -62,16 +65,19 @@ export function PatientAttachmentsPanel({ patientId }: { patientId: string }) {
         <div className="attachment-upload">
           <label>
             <span>{t('file')}</span>
-            <input
-              type="file"
+            <FileUpload
+              mode="basic"
+              name="attachment"
               accept="image/jpeg,image/png,image/webp,application/pdf"
-              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              chooseLabel={t('file')}
+              onSelect={(event) => setFile(event.files[0] ?? null)}
             />
           </label>
 
           <label>
             <span>{t('category')}</span>
-            <input
+            <InputText
+              className="auran-prime-field"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               placeholder={t('categoryExample')}
@@ -80,7 +86,8 @@ export function PatientAttachmentsPanel({ patientId }: { patientId: string }) {
 
           <label className="full-width">
             <span>{t('notes')}</span>
-            <textarea
+            <InputTextarea
+              className="auran-prime-field"
               rows={3}
               value={notes}
               onChange={(event) => setNotes(event.target.value)}

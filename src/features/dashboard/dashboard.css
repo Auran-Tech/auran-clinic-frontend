@@ -54,7 +54,7 @@
 
 .dashboard-title-row h1 {
   margin: 0 0 5px;
-  font-size: clamp(1.4rem, 1.6vw, 1.75rem);
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
 }
 
 .dashboard-title-row p {
@@ -84,7 +84,29 @@
 }
 
 .dashboard-detail-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+
+.dashboard-range-panel {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 0 0;
+}
+
+.dashboard-range-panel label {
+  display: grid;
+  gap: 5px;
+  min-width: 145px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dashboard-range-panel .field-error {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 .dashboard-chart-grid-single {
@@ -112,6 +134,17 @@
   font-size: 1.1rem;
 }
 
+.dashboard-panel-heading h2 a,
+.dashboard-panel-heading > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-panel-heading h2 a:hover,
+.dashboard-panel-heading > a:hover {
+  color: var(--auran-blue);
+}
+
 .dashboard-panel-heading p {
   margin: 0;
   color: var(--auran-muted);
@@ -125,6 +158,50 @@
   color: #77dfb7;
   font-size: 0.73rem;
   font-weight: 700;
+  text-decoration: none;
+}
+
+.dashboard-trend-actions,
+.dashboard-periods {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dashboard-trend-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.dashboard-periods {
+  padding: 3px;
+  border: 1px solid var(--auran-border);
+  border-radius: 10px;
+  background: var(--auran-surface-soft);
+}
+
+.dashboard-periods button {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--auran-muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.dashboard-periods button:hover,
+.dashboard-periods button[aria-pressed='true'] {
+  color: var(--auran-text);
+  background: var(--auran-surface);
+}
+
+.dashboard-periods button:focus-visible,
+.dashboard-card a:focus-visible {
+  outline: 2px solid var(--auran-blue);
+  outline-offset: 2px;
 }
 
 .dashboard-trend-pill {
@@ -159,6 +236,28 @@
   padding-top: 12px;
 }
 
+.dashboard-trend-link {
+  position: relative;
+  display: block;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-trend-link:hover .dashboard-trend-line {
+  stroke-width: 3.5;
+}
+
+.dashboard-trend-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--auran-surface);
+  opacity: 0.9;
+}
+
 .dashboard-trend-graphic {
   display: block;
   width: 100%;
@@ -176,6 +275,14 @@
   stroke: #38bdf8;
   stroke-linecap: round;
   stroke-width: 2.7;
+}
+
+.dashboard-trend-line-teal {
+  stroke: #14b8a6;
+}
+
+.dashboard-documentation-trend-panel .dashboard-trend-graphic {
+  height: 155px;
 }
 
 .dashboard-trend-point {
@@ -221,6 +328,15 @@
   border: 1px solid var(--auran-border);
   border-radius: 12px;
   background: var(--auran-surface-soft);
+  color: var(--auran-text);
+  text-decoration: none;
+}
+
+.dashboard-activity-item:hover,
+.dashboard-doctor-row:hover,
+.dashboard-stage-legend a:hover {
+  background: var(--auran-surface-soft);
+  border-color: var(--auran-blue);
 }
 
 .dashboard-activity-icon {
@@ -277,6 +393,8 @@
   width: 148px;
   height: 148px;
   border-radius: 50%;
+  color: var(--auran-text);
+  text-decoration: none;
 }
 
 .dashboard-donut > span {
@@ -290,7 +408,7 @@
 
 .dashboard-donut strong {
   align-self: end;
-  font-size: 1.55rem;
+  font-size: 1.35rem;
 }
 
 .dashboard-donut small {
@@ -306,11 +424,19 @@
 }
 
 .dashboard-stage-legend li {
+  display: block;
+}
+
+.dashboard-stage-legend a {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   color: var(--auran-muted);
   font-size: 0.76rem;
+  text-decoration: none;
 }
 
 .dashboard-stage-legend strong {
@@ -329,6 +455,15 @@
   display: grid;
   gap: 17px;
   padding-top: 19px;
+}
+
+.dashboard-doctor-row {
+  display: block;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--auran-text);
+  text-decoration: none;
 }
 
 .dashboard-doctor-row > div:first-child {

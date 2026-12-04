@@ -1,8 +1,9 @@
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
 import './queue.css'
-import { useState, type CSSProperties, type DragEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type DragEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Clock3,
   Layers3,
@@ -14,16 +15,18 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react'
-import { Dialog } from 'primereact/dialog'
 import { Dropdown } from 'primereact/dropdown'
 import { InputText } from 'primereact/inputtext'
-import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
+import { Dialog } from 'primereact/dialog'
+import { DataTable, type DataTableColumn } from '../../components/shared/tables/DataTable'
 import { useAuth } from '../auth/AuthContext'
 import { getWorkflowConfiguration } from '../workflow/api'
 import { getQueueTransitions, getSortedQueue } from './api'
 import { QueueActions } from './QueueActions'
 import { QueueArrivalDialog } from './QueueArrivalDialog'
-import { KpiCard } from '../../components/ui/KpiCard'
+import { KpiCard } from '../../components/shared/kpi/KpiCard'
+import { SectionPanel } from '../../components/shared/layout/SectionPanel'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
 import { stageLabel } from './stageLabel'
 import type { QueueEntry } from './types'
 import type { QueueTransitionOption } from './types'
@@ -35,6 +38,17 @@ interface QueueFilters {
   doctorId: string
   stageId: string
   sort: QueueSortChoice
+}
+
+function filtersFromRoute(params: URLSearchParams): QueueFilters {
+  const requestedSort = params.get('sort')
+  const sort = Object.values(QUEUE_SORT_CHOICE).find((value) => value === requestedSort)
+  return {
+    search: params.get('search') ?? '',
+    doctorId: params.get('doctorId') ?? '',
+    stageId: params.get('stageId') ?? '',
+    sort: sort ?? QUEUE_SORT_CHOICE.stage,
+  }
 }
 
 interface DraggingEntry {
@@ -141,15 +155,25 @@ function QueueRow({ entry, waitLabel }: QueueEntryProps) {
 export function QueuePage() {
   const auth = useAuth()
   const { t, i18n } = useTranslation('queue')
-  const [view, setView] = useState<'board' | 'list'>('board')
-  const [filters, setFilters] = useState<QueueFilters>({
-    search: '',
-    doctorId: '',
-    stageId: '',
-    sort: QUEUE_SORT_CHOICE.stage,
-  })
+  const [searchParams] = useSearchParams()
+  const routeKey = searchParams.toString()
+  const [view, setView] = useState<'board' | 'list'>(
+    searchParams.get('view') === 'list' ? 'list' : 'board',
+  )
+  const [filters, setFilters] = useState<QueueFilters>(() =>
+    filtersFromRoute(searchParams),
+  )
   const [draft, setDraft] = useState<QueueFilters>(filters)
+
+  useEffect(() => {
+    const params = new URLSearchParams(routeKey)
+    const next = filtersFromRoute(params)
+    setFilters(next)
+    setDraft(next)
+    setView(params.get('view') === 'list' ? 'list' : 'board')
+  }, [routeKey])
   const [showFilters, setShowFilters] = useState(false)
+  const [quickFilter, setQuickFilter] = useState<'none' | 'active' | 'assigned'>('none')
   const [showArrival, setShowArrival] = useState(false)
   const [dragging, setDragging] = useState<DraggingEntry | null>(null)
   const [dragOverStageId, setDragOverStageId] = useState('')
@@ -235,6 +259,9 @@ export function QueuePage() {
   const term = filters.search.trim().toLocaleLowerCase()
   const visible = entries.filter(
     (entry) =>
+      (quickFilter === 'none' ||
+        (quickFilter === 'active' && !entry.exitAtUtc) ||
+        (quickFilter === 'assigned' && !entry.exitAtUtc && Boolean(entry.doctorId))) &&
       (!filters.doctorId || entry.doctorId === filters.doctorId) &&
       (!filters.stageId || entry.workflowStatusId === filters.stageId) &&
       (!term ||
@@ -386,19 +413,14 @@ export function QueuePage() {
   ]
 
   return (
-    <main className="page-shell queue-page">
-      <header className="queue-header">
-        <div className="queue-breadcrumb">
-          <span>{t('operations')}</span>
-          <span aria-hidden="true">·</span>
-          <strong>{t('queueShort')}</strong>
-        </div>
-        <div className="queue-heading-row">
-          <div>
-            <h1>{t('title')}</h1>
-            <p>{t('subtitle')}</p>
-          </div>
-          {auth.hasPermission('Patient_View') && auth.hasPermission('Visit_Start') && (
+    <main className="page-shell auran-workspace-page queue-page">
+      <PageHeader
+        eyebrow={t('operations')}
+        title={t('title')}
+        subtitle={t('subtitle')}
+        actions={
+          auth.hasPermission('Patient_View') &&
+          auth.hasPermission('Visit_Start') && (
             <button
               className="button primary queue-arrival-button"
               type="button"
@@ -408,9 +430,9 @@ export function QueuePage() {
               <Plus size={15} aria-hidden="true" />
               {t('registerArrival')}
             </button>
-          )}
-        </div>
-      </header>
+          )
+        }
+      />
 
       <section
         className="queue-summary"
@@ -423,6 +445,21 @@ export function QueuePage() {
           detail={t('inFlowDetail')}
           icon={UsersRound}
           tone="blue"
+          onClick={() => {
+            setQuickFilter('none')
+            setFilters({
+              search: '',
+              doctorId: '',
+              stageId: '',
+              sort: QUEUE_SORT_CHOICE.stage,
+            })
+            setView('list')
+          }}
+          pressed={
+            view === 'list' &&
+            activeFilterCount === 0 &&
+            filters.sort === QUEUE_SORT_CHOICE.stage
+          }
         />
         <KpiCard
           label={t('averageWait')}
@@ -430,6 +467,12 @@ export function QueuePage() {
           detail={t('averageWaitDetail')}
           icon={Clock3}
           tone="amber"
+          onClick={() => {
+            setQuickFilter('none')
+            setFilters((current) => ({ ...current, sort: QUEUE_SORT_CHOICE.longestWait }))
+            setView('list')
+          }}
+          pressed={view === 'list' && filters.sort === QUEUE_SORT_CHOICE.longestWait}
         />
         <KpiCard
           label={t('activeStages')}
@@ -437,6 +480,11 @@ export function QueuePage() {
           detail={t('activeStagesDetail')}
           icon={Layers3}
           tone="violet"
+          onClick={() => {
+            setQuickFilter((current) => (current === 'active' ? 'none' : 'active'))
+            setView('list')
+          }}
+          pressed={view === 'list' && quickFilter === 'active'}
         />
         <KpiCard
           label={t('assignedDoctors')}
@@ -444,172 +492,185 @@ export function QueuePage() {
           detail={t('assignedDoctorsDetail')}
           icon={Stethoscope}
           tone="teal"
+          onClick={() => {
+            setQuickFilter((current) => (current === 'assigned' ? 'none' : 'assigned'))
+            setView('list')
+          }}
+          pressed={view === 'list' && quickFilter === 'assigned'}
         />
       </section>
 
-      <div className="queue-toolbar">
-        <div className="queue-view-switch" role="group" aria-label={t('view')}>
-          <button
-            type="button"
-            className={view === 'board' ? 'active' : ''}
-            aria-pressed={view === 'board'}
-            onClick={() => setView('board')}
-          >
-            <LayoutGrid size={13} aria-hidden="true" />
-            {t('board')}
-          </button>
-          <button
-            type="button"
-            className={view === 'list' ? 'active' : ''}
-            aria-pressed={view === 'list'}
-            onClick={() => setView('list')}
-          >
-            <List size={13} aria-hidden="true" />
-            {t('list')}
-          </button>
-        </div>
-        <div className="queue-filter-actions">
-          <button
-            type="button"
-            className="button secondary"
-            disabled={activeFilterCount === 0}
-            onClick={() =>
-              setFilters((current) => ({
-                ...current,
-                search: '',
-                doctorId: '',
-                stageId: '',
-              }))
-            }
-          >
-            {t('clearFilters')}
-          </button>
-          <button
-            type="button"
-            className="button secondary queue-filter-button"
-            onClick={() => {
-              setDraft(filters)
-              setShowFilters(true)
-            }}
-          >
-            <ListFilter size={15} aria-hidden="true" />
-            {t('filters')}
-            {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
-          </button>
-        </div>
-      </div>
-      {dragError && (
-        <p className="queue-drag-error" role="alert">
-          {dragError}
-        </p>
-      )}
+      <SectionPanel
+        title={t('currentQueue')}
+        className="queue-work-panel"
+        actions={
+          <div className="queue-toolbar">
+            <div className="queue-view-switch" role="group" aria-label={t('view')}>
+              <button
+                type="button"
+                className={view === 'board' ? 'active' : ''}
+                aria-pressed={view === 'board'}
+                onClick={() => setView('board')}
+              >
+                <LayoutGrid size={13} aria-hidden="true" />
+                {t('board')}
+              </button>
+              <button
+                type="button"
+                className={view === 'list' ? 'active' : ''}
+                aria-pressed={view === 'list'}
+                onClick={() => setView('list')}
+              >
+                <List size={13} aria-hidden="true" />
+                {t('list')}
+              </button>
+            </div>
+            <div className="queue-filter-actions">
+              <button
+                type="button"
+                className="button secondary"
+                disabled={activeFilterCount === 0}
+                onClick={() =>
+                  setFilters((current) => ({
+                    ...current,
+                    search: '',
+                    doctorId: '',
+                    stageId: '',
+                  }))
+                }
+              >
+                {t('clearFilters')}
+              </button>
+              <button
+                type="button"
+                className="button secondary queue-filter-button"
+                onClick={() => {
+                  setDraft(filters)
+                  setShowFilters(true)
+                }}
+              >
+                <ListFilter size={15} aria-hidden="true" />
+                {t('filters')}
+                {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
+              </button>
+            </div>
+          </div>
+        }
+      >
+        {dragError && (
+          <p className="queue-drag-error" role="alert">
+            {dragError}
+          </p>
+        )}
 
-      {queueQuery.isLoading && (
-        <p className="queue-state" role="status">
-          {t('loading')}
-        </p>
-      )}
-      {queueQuery.isError && (
-        <div className="queue-state" role="alert">
-          <p>{t('error')}</p>
-          <button className="button secondary" onClick={() => queueQuery.refetch()}>
-            {t('retry')}
-          </button>
-        </div>
-      )}
-      {queueQuery.data && entries.length === 0 && (
-        <p className="queue-state">{t('empty')}</p>
-      )}
-      {queueQuery.data && entries.length > 0 && visible.length === 0 && (
-        <p className="queue-state">{t('noMatches')}</p>
-      )}
+        {queueQuery.isLoading && (
+          <p className="queue-state" role="status">
+            {t('loading')}
+          </p>
+        )}
+        {queueQuery.isError && (
+          <div className="queue-state" role="alert">
+            <p>{t('error')}</p>
+            <button className="button secondary" onClick={() => queueQuery.refetch()}>
+              {t('retry')}
+            </button>
+          </div>
+        )}
+        {queueQuery.data && entries.length === 0 && (
+          <p className="queue-state">{t('empty')}</p>
+        )}
+        {queueQuery.data && entries.length > 0 && visible.length === 0 && (
+          <p className="queue-state">{t('noMatches')}</p>
+        )}
 
-      {queueQuery.data && visible.length > 0 && view === 'board' && (
-        <div className="queue-board">
-          {stages
-            .filter((stage) => !filters.stageId || stage.id === filters.stageId)
-            .map((stage) => {
-              const stageEntries = visible.filter(
-                (entry) => entry.workflowStatusId === stage.id,
-              )
-              const displayName = stageLabel(stage.code, stage.name, i18n.language, t)
-              const isAllowedDrop =
-                dragging?.fromStageId !== stage.id &&
-                dragging?.allowedStageIds?.includes(stage.id)
-              return (
-                <section
-                  className={`queue-lane${isAllowedDrop ? ' can-drop' : ''}${
-                    dragOverStageId === stage.id ? ' is-drag-over' : ''
-                  }`}
-                  key={stage.id}
-                  aria-label={displayName}
-                  onDragOver={(event) => {
-                    if (!dragging || dragging.fromStageId === stage.id) return
-                    event.preventDefault()
-                    event.dataTransfer.dropEffect = 'move'
-                    setDragOverStageId(stage.id)
-                  }}
-                  onDragLeave={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-                      setDragOverStageId('')
+        {queueQuery.data && visible.length > 0 && view === 'board' && (
+          <div className="queue-board">
+            {stages
+              .filter((stage) => !filters.stageId || stage.id === filters.stageId)
+              .map((stage) => {
+                const stageEntries = visible.filter(
+                  (entry) => entry.workflowStatusId === stage.id,
+                )
+                const displayName = stageLabel(stage.code, stage.name, i18n.language, t)
+                const isAllowedDrop =
+                  dragging?.fromStageId !== stage.id &&
+                  dragging?.allowedStageIds?.includes(stage.id)
+                return (
+                  <section
+                    className={`queue-lane${isAllowedDrop ? ' can-drop' : ''}${
+                      dragOverStageId === stage.id ? ' is-drag-over' : ''
+                    }`}
+                    key={stage.id}
+                    aria-label={displayName}
+                    onDragOver={(event) => {
+                      if (!dragging || dragging.fromStageId === stage.id) return
+                      event.preventDefault()
+                      event.dataTransfer.dropEffect = 'move'
+                      setDragOverStageId(stage.id)
+                    }}
+                    onDragLeave={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                        setDragOverStageId('')
+                      }
+                    }}
+                    onDrop={(event) => void dropOnStage(event, stage.id)}
+                    style={
+                      { '--queue-stage-color': stage.color || '#4c8dff' } as CSSProperties
                     }
-                  }}
-                  onDrop={(event) => void dropOnStage(event, stage.id)}
-                  style={
-                    { '--queue-stage-color': stage.color || '#4c8dff' } as CSSProperties
-                  }
-                >
-                  <header className="queue-lane-head">
-                    <div>
-                      <h2>{displayName}</h2>
-                      <small>
-                        {stage.code === 'EXIT'
-                          ? t('recentExits')
-                          : t('patientsInStage', { count: stageEntries.length })}
-                      </small>
+                  >
+                    <header className="queue-lane-head">
+                      <div>
+                        <h2>{displayName}</h2>
+                        <small>
+                          {stage.code === 'EXIT'
+                            ? t('recentExits')
+                            : t('patientsInStage', { count: stageEntries.length })}
+                        </small>
+                      </div>
+                      <span className="queue-lane-count">{stageEntries.length}</span>
+                    </header>
+                    <div className="queue-lane-cards">
+                      {stageEntries.map((entry) => (
+                        <QueueCard
+                          key={entry.queueEntryId}
+                          entry={entry}
+                          waitLabel={waitLabel}
+                          onDragStart={
+                            canMove && !entry.exitAtUtc ? beginDrag : undefined
+                          }
+                          onDragEnd={() => {
+                            setDragging(null)
+                            setDragOverStageId('')
+                          }}
+                        />
+                      ))}
                     </div>
-                    <span className="queue-lane-count">{stageEntries.length}</span>
-                  </header>
-                  <div className="queue-lane-cards">
-                    {stageEntries.map((entry) => (
-                      <QueueCard
-                        key={entry.queueEntryId}
-                        entry={entry}
-                        waitLabel={waitLabel}
-                        onDragStart={canMove && !entry.exitAtUtc ? beginDrag : undefined}
-                        onDragEnd={() => {
-                          setDragging(null)
-                          setDragOverStageId('')
-                        }}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )
-            })}
-        </div>
-      )}
+                  </section>
+                )
+              })}
+          </div>
+        )}
 
-      {queueQuery.data && visible.length > 0 && view === 'list' && (
-        <section className="queue-list">
-          <DataTable
-            columns={columns}
-            wrapClassName="queue-list-wrap"
-            className="queue-list-table"
-          >
-            {visible.map((entry) => (
-              <QueueRow key={entry.queueEntryId} entry={entry} waitLabel={waitLabel} />
-            ))}
-          </DataTable>
-        </section>
-      )}
-      <Dialog
+        {queueQuery.data && visible.length > 0 && view === 'list' && (
+          <section className="queue-list">
+            <DataTable
+              columns={columns}
+              wrapClassName="queue-list-wrap"
+              className="queue-list-table"
+            >
+              {visible.map((entry) => (
+                <QueueRow key={entry.queueEntryId} entry={entry} waitLabel={waitLabel} />
+              ))}
+            </DataTable>
+          </section>
+        )}
+      </SectionPanel>
+      <FilterDialog
         header={t('filters')}
         visible={showFilters}
         modal
         draggable={false}
         resizable={false}
-        className="auran-filter-dialog"
         onHide={() => setShowFilters(false)}
         footer={
           <div className="auran-filter-footer">
@@ -694,7 +755,7 @@ export function QueuePage() {
             />
           </label>
         </div>
-      </Dialog>
+      </FilterDialog>
       <Dialog
         header={t('confirmMove')}
         visible={Boolean(pendingDrop)}

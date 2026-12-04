@@ -1,3 +1,4 @@
+import { InputTextarea } from 'primereact/inputtextarea'
 import './clinicalSessions.css'
 import '../clinical/clinical.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -140,7 +141,8 @@ export function ClinicalWorkspace({ visitId }: ClinicalWorkspaceProps) {
             <div className="clinical-form">
               <label>
                 <span>{t('chiefComplaint')}</span>
-                <textarea
+                <InputTextarea
+                  className="auran-prime-field"
                   rows={3}
                   value={chiefComplaint}
                   onChange={(e) => setChiefComplaint(e.target.value)}
@@ -149,7 +151,8 @@ export function ClinicalWorkspace({ visitId }: ClinicalWorkspaceProps) {
               </label>
               <label>
                 <span>{t('examination')}</span>
-                <textarea
+                <InputTextarea
+                  className="auran-prime-field"
                   rows={4}
                   value={examination}
                   onChange={(e) => setExamination(e.target.value)}
@@ -158,7 +161,8 @@ export function ClinicalWorkspace({ visitId }: ClinicalWorkspaceProps) {
               </label>
               <label>
                 <span>{t('diagnosis')}</span>
-                <textarea
+                <InputTextarea
+                  className="auran-prime-field"
                   rows={4}
                   value={diagnosis}
                   onChange={(e) => setDiagnosis(e.target.value)}
@@ -167,7 +171,8 @@ export function ClinicalWorkspace({ visitId }: ClinicalWorkspaceProps) {
               </label>
               <label>
                 <span>{t('treatmentPlan')}</span>
-                <textarea
+                <InputTextarea
+                  className="auran-prime-field"
                   rows={4}
                   value={treatmentPlan}
                   onChange={(e) => setTreatmentPlan(e.target.value)}
@@ -176,7 +181,8 @@ export function ClinicalWorkspace({ visitId }: ClinicalWorkspaceProps) {
               </label>
               <label className="full-width">
                 <span>{t('clinicalNotes')}</span>
-                <textarea
+                <InputTextarea
+                  className="auran-prime-field"
                   rows={5}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

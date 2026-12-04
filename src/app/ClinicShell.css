@@ -659,10 +659,10 @@ html[data-theme='light'] .topbar-theme-row[aria-checked='true'] .topbar-theme-tr
   background: #3b82f6;
 }
 .clinic-content > .page-shell {
-  width: min(1680px, calc(100% - 28px));
+  width: min(1480px, calc(100% - 28px));
   max-width: none;
   margin-top: 14px;
-  padding: 14px;
+  padding: 12px;
   border: 1px solid var(--auran-border);
   border-radius: 22px;
   background: var(--auran-page-panel);

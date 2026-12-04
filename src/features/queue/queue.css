@@ -57,7 +57,7 @@
 
 .queue-heading-row h1 {
   margin: 0 0 5px;
-  font-size: clamp(1.4rem, 1.6vw, 1.75rem);
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
 }
 
 .queue-heading-row p {
@@ -87,6 +87,24 @@
   min-height: 58px;
   padding: 8px;
   border-radius: 16px;
+}
+
+.queue-work-panel .queue-toolbar {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.queue-work-panel .queue-board {
+  padding: 12px;
+}
+
+.queue-work-panel .queue-list {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .queue-filter-button {
