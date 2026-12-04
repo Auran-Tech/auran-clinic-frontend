@@ -1,0 +1,155 @@
+.visits-page {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.visits-page .page-header {
+  margin-bottom: 0;
+}
+
+.visits-page h1 {
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
+}
+
+.visits-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.visits-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.visits-toolbar-actions,
+.visits-filter-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.visits-table td small {
+  display: block;
+  margin-top: 3px;
+  color: var(--auran-muted);
+  font-size: 0.72rem;
+}
+
+.visits-table tbody tr:hover {
+  background: color-mix(in srgb, var(--auran-blue) 5%, var(--auran-surface));
+}
+
+.visits-patient {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  color: var(--auran-text);
+  text-decoration: none;
+}
+
+.visits-patient:hover strong {
+  color: var(--auran-blue);
+}
+
+.visits-patient > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.visits-patient small {
+  margin: 0 !important;
+}
+
+.visits-patient-avatar {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--auran-blue) 38%, var(--auran-border));
+  border-radius: 9px;
+  color: var(--auran-blue);
+  background: color-mix(in srgb, var(--auran-blue) 12%, var(--auran-surface));
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.visits-table time {
+  white-space: nowrap;
+}
+
+.visits-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--auran-muted);
+  background: var(--auran-surface-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.visits-badge-open,
+.visits-badge-draft {
+  color: #2d73d7;
+  background: #3b82f620;
+}
+
+.visits-badge-pending,
+.visits-badge-notstarted {
+  color: #ad6900;
+  background: #f59e0b20;
+}
+
+.visits-badge-completed {
+  color: #139471;
+  background: #10b98120;
+}
+
+.visits-badge-cancelled {
+  color: #c24747;
+  background: #ef444420;
+}
+
+.visits-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.visits-filter-fields label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.visits-filter-fields label span {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.visits-filter-fields .auran-prime-field {
+  width: 100%;
+}
+
+.visits-filter-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .visits-toolbar-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 520px) {
+  .visits-kpis,
+  .visits-filter-fields {
+    grid-template-columns: 1fr;
+  }
+}

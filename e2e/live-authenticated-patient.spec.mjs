@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test'
 
 const backend = process.env.E2E_API_BASE_URL
-const platformEmail = 'auran-ci-platform@example.invalid'
-const platformPassword = 'CI_Only_Platform_123456!'
+const platformEmail = process.env.PlatformBootstrap__Email
+const platformPassword = process.env.PlatformBootstrap__Password
 
-// These accounts exist only in an ephemeral SQL Server used by the combined-stack job.
+// Provision disposable accounts through the configured Platform test account.
 test('real clinic authentication and patient registration persist in SQL Server', async ({ page, request }) => {
-  test.skip(!backend, 'Requires hosted API and disposable SQL Server from combined-stack CI')
+  test.skip(!backend || !platformEmail || !platformPassword,
+    'Requires hosted API, Platform credentials, and disposable SQL Server')
 
   const platformLogin = await request.post(`${backend}/platform/auth/login`, {
     data: { email: platformEmail, password: platformPassword },
@@ -37,13 +38,13 @@ test('real clinic authentication and patient registration persist in SQL Server'
   await page.goto('/login')
   await page.getByLabel('Email').fill(clinicAdmin.email)
   await page.getByLabel('Password').fill(clinicAdmin.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Enter clinic' }).click()
   await expect(page).toHaveURL(/\/patients$/)
   await expect(page.getByRole('heading', { name: 'Patients' })).toBeVisible()
 
   const patientName = `Browser Integration Patient ${id}`
   const phone = `012${String(Date.now()).slice(-8)}`
-  await page.getByRole('button', { name: 'Add patient' }).click()
+  await page.getByRole('button', { name: 'Register patient' }).click()
   await page.getByLabel('Full name').fill(patientName)
   await page.getByLabel('Phone').fill(phone)
 
@@ -51,7 +52,7 @@ test('real clinic authentication and patient registration persist in SQL Server'
     response.url() === `${backend}/patients` &&
     response.request().method() === 'POST',
   )
-  await page.getByRole('button', { name: 'Save patient' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Register patient' }).click()
   const created = await saveResponse
   expect(created.status(), await created.text()).toBe(201)
   const patient = (await created.json()).data

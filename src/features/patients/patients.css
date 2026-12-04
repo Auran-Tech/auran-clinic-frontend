@@ -1,0 +1,211 @@
+.patient-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 720px) {
+  .patient-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.patient-profile-header {
+  margin-top: 8px;
+}
+
+.patient-profile-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--auran-border);
+}
+
+.patient-profile-tabs button {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--auran-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.patient-profile-tabs button:hover,
+.patient-profile-tabs button.is-active {
+  background: var(--auran-surface-soft);
+  color: var(--auran-blue);
+}
+
+.patient-profile-tabs button:focus-visible {
+  outline: 2px solid var(--auran-blue);
+  outline-offset: 2px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.profile-grid > div,
+.profile-notes {
+  display: grid;
+  gap: 7px;
+}
+
+.profile-label {
+  color: #68727d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.profile-notes {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #edf0f2;
+}
+
+.profile-notes p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 840px) {
+  .profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checkin-form {
+  display: grid;
+  gap: 8px;
+}
+
+.checkin-form {
+  max-width: 520px;
+}
+
+.medical-history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.medical-history-column,
+.medical-history-list,
+.medical-history-form {
+  display: grid;
+  gap: 10px;
+}
+
+.medical-history-column {
+  align-content: start;
+}
+
+.medical-history-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e2e7eb;
+  border-radius: 12px;
+  background: #fafbfc;
+}
+
+.medical-history-item p {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 960px) {
+  .medical-history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.visit-history-list {
+  display: grid;
+  gap: 14px;
+}
+
+.visit-history-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e2e7eb;
+  border-radius: 14px;
+  background: #fafbfc;
+}
+
+.visit-history-heading,
+.visit-history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.visit-history-heading p,
+.visit-history-summary p {
+  margin: 4px 0 0;
+}
+
+.visit-history-meta,
+.visit-history-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.visit-history-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 12px;
+  border-top: 1px solid #e2e7eb;
+}
+
+.visit-history-pagination {
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .visit-history-heading,
+  .visit-history-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .visit-history-meta,
+  .visit-history-summary {
+    grid-template-columns: 1fr;
+  }
+}
+.profile-label,
+.form-section-label {
+  color: var(--auran-muted);
+}
+.medical-history-item,
+.visit-history-card {
+  background: var(--auran-surface);
+  border-color: var(--auran-border);
+  color: var(--auran-text);
+  box-shadow: 0 10px 28px #0309172b;
+}
+.profile-notes,
+.visit-history-summary {
+  border-color: var(--auran-border);
+}

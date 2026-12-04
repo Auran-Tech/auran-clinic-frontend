@@ -1,12 +1,21 @@
+export type DashboardTrendPeriod = 'Week' | 'Month' | 'Year'
+
 export interface DashboardSummary {
   localDate: string
   totalPatients: number
   visitsToday: number
   activeQueue: number
   completedVisitsToday: number
+  completedVisitsStartedToday: number
   pendingDocumentation: number
   followUpsToday: number
   overdueFollowUps: number
+  weeklyVisits: { localDate: string; count: number }[]
+  trendVisits: { localDate: string; count: number }[]
+  trendCompletedDocumentation: { localDate: string; count: number }[]
+  trendFromDate: string
+  trendToDate: string
+  trendIsMonthly: boolean
 }
 
 export interface VisitReportRow {

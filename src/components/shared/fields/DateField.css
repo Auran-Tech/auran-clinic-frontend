@@ -1,0 +1,16 @@
+.auran-date-field.p-calendar {
+  width: 100%;
+}
+
+.auran-date-field .p-inputtext {
+  width: 100%;
+  color: var(--auran-text);
+  background: var(--auran-surface-soft);
+  border-color: var(--auran-border);
+}
+
+.auran-date-field .p-datepicker-trigger {
+  color: var(--auran-text);
+  background: var(--auran-surface-soft);
+  border-color: var(--auran-border);
+}

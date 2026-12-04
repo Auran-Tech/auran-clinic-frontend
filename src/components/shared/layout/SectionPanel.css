@@ -1,0 +1,52 @@
+.auran-section-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--auran-border);
+  border-radius: 19px;
+  color: var(--auran-text);
+  background: var(--auran-surface);
+}
+
+.auran-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--auran-border);
+}
+
+.auran-section-heading h2 {
+  margin: 0 0 3px;
+  font-size: 1rem;
+}
+
+.auran-section-heading p {
+  margin: 0;
+  color: var(--auran-muted);
+  font-size: 0.8rem;
+}
+
+.auran-section-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auran-section-content {
+  min-width: 0;
+}
+
+@media (max-width: 620px) {
+  .auran-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .auran-section-actions {
+    justify-content: flex-start;
+  }
+}

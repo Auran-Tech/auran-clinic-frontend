@@ -1,0 +1,341 @@
+.follow-up-create {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.follow-ups-page {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.follow-ups-page .page-header {
+  margin-bottom: 0;
+}
+
+.follow-ups-page h1 {
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
+}
+
+.follow-ups-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.follow-ups-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.follow-ups-toolbar-actions,
+.follow-ups-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.follow-ups-view-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--auran-border);
+  border-radius: 10px;
+}
+
+.follow-ups-view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--auran-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.follow-ups-view-switch button[aria-pressed='true'] {
+  color: var(--auran-text);
+  background: var(--auran-surface-soft);
+}
+
+.follow-ups-table {
+  min-width: 920px;
+  table-layout: fixed;
+}
+
+.follow-ups-table th:nth-child(1) {
+  width: 190px;
+}
+.follow-ups-table th:nth-child(2) {
+  width: 230px;
+}
+.follow-ups-table th:nth-child(3) {
+  width: 140px;
+}
+.follow-ups-table th:nth-child(4) {
+  width: 130px;
+}
+.follow-ups-table th:nth-child(5) {
+  width: 90px;
+}
+.follow-ups-table th:nth-child(6) {
+  width: 140px;
+}
+
+.follow-ups-table td {
+  overflow-wrap: anywhere;
+}
+
+.follow-ups-table .follow-ups-row-actions {
+  display: flex;
+}
+
+.follow-ups-table .follow-ups-row-actions .button {
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 0.66rem;
+  text-align: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.follow-ups-table-patient {
+  display: grid;
+  gap: 3px;
+  color: var(--auran-text);
+  text-decoration: none;
+}
+
+.follow-ups-table-patient:hover {
+  color: var(--auran-blue);
+}
+
+.follow-ups-table-patient small {
+  color: var(--auran-muted);
+}
+
+.follow-ups-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
+
+.follow-ups-row {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--auran-border);
+  border-radius: 15px;
+  background: var(--auran-surface-soft);
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.follow-ups-row:hover {
+  border-color: var(--auran-blue);
+  transform: translateY(-2px);
+}
+
+.follow-ups-row-heading,
+.follow-ups-row-title,
+.follow-ups-row-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.follow-ups-row-title {
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.follow-ups-row-title > div {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.follow-ups-row-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+}
+
+.follow-ups-row-title small {
+  color: var(--auran-muted);
+  font-size: 0.7rem;
+}
+
+.follow-ups-row-icon {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--auran-blue) 32%, var(--auran-border));
+  border-radius: 10px;
+  color: var(--auran-blue);
+  background: color-mix(in srgb, var(--auran-blue) 12%, var(--auran-surface));
+}
+
+.follow-ups-status {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: var(--auran-muted);
+  background: color-mix(in srgb, var(--auran-muted) 10%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.follow-ups-status-today {
+  color: #ad6900;
+  background: #f59e0b20;
+}
+
+.follow-ups-status-upcoming {
+  color: #2d73d7;
+  background: #3b82f620;
+}
+
+.follow-ups-status-overdue {
+  color: #c24747;
+  background: #ef444420;
+}
+
+.follow-ups-status-completed {
+  color: #139471;
+  background: #10b98120;
+}
+
+.follow-ups-row-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.follow-ups-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--auran-border);
+  border-radius: 10px;
+  color: var(--auran-text);
+  background: var(--auran-surface);
+  text-decoration: none;
+}
+
+.follow-ups-detail > svg {
+  flex: 0 0 auto;
+  color: var(--auran-blue);
+}
+
+.follow-ups-detail span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.follow-ups-detail small {
+  color: var(--auran-muted);
+  font-size: 0.7rem;
+}
+
+.follow-ups-detail strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+
+.follow-ups-patient:hover {
+  border-color: var(--auran-blue);
+}
+
+.follow-ups-row-footer {
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--auran-border);
+}
+
+.follow-ups-row-footer > .button {
+  margin-inline-start: auto;
+}
+
+.follow-ups-row-actions .button,
+.follow-ups-row-footer > .button {
+  padding: 6px 9px;
+  font-size: 0.75rem;
+}
+
+.follow-ups-filter-fields,
+.follow-ups-filter-fields label {
+  display: grid;
+  gap: 8px;
+}
+
+.follow-ups-filter-fields {
+  gap: 16px;
+}
+
+.follow-ups-filter-fields label span {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.follow-ups-filter-fields .auran-prime-field {
+  width: 100%;
+}
+
+.follow-ups-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 1050px) {
+  .follow-ups-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .follow-ups-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .follow-up-create {
+    grid-template-columns: 1fr;
+  }
+
+  .follow-ups-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .follow-ups-toolbar-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 520px) {
+  .follow-ups-kpis,
+  .follow-ups-row-details {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .follow-ups-row-footer {
+    flex-wrap: wrap;
+  }
+}

@@ -1,339 +1,372 @@
-import { Link } from 'react-router-dom'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
-import { useAuth } from '../auth/AuthContext'
-import { useForm } from 'react-hook-form'
+import { FilterDialog } from '../../components/shared/dialogs/FilterDialog'
+import './PatientsPage.css'
+import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ListFilter, Pencil, Plus, UserRound } from 'lucide-react'
+import { Dropdown } from 'primereact/dropdown'
+import { InputText } from 'primereact/inputtext'
 import {
-  createPatient,
-  findPatientDuplicates,
-  getPatients,
-} from './api'
-import { patientSchema, type PatientFormValues } from './schema'
-import type { CreatePatientInput, PatientDuplicateCandidate } from './types'
-import { duplicateReviewKey } from './duplicateReview'
+  DataTable,
+  TablePagination,
+  type DataTableColumn,
+} from '../../components/shared/tables/DataTable'
+import { useAuth } from '../auth/AuthContext'
+import { getPatients } from './api'
+import { PatientRegistrationDialog } from './PatientRegistrationDialog'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
+import { SectionPanel } from '../../components/shared/layout/SectionPanel'
+import type { PatientQuery } from './types'
+import {
+  PATIENT_GENDER,
+  PATIENT_SORT_CHOICE,
+  PATIENT_SORT_QUERY,
+  type PatientSortChoice,
+} from './listOptions'
+
+interface PatientFilters {
+  search: string
+  gender: '' | NonNullable<PatientQuery['gender']>
+  sort: PatientSortChoice
+}
 
 export function PatientsPage() {
-  const queryClient = useQueryClient()
+  const { t } = useTranslation('patients')
   const auth = useAuth()
-  const [search, setSearch] = useState('')
+  const [searchParams] = useSearchParams()
+  const routeSearch = searchParams.get('search') ?? ''
+  const requestedGender = searchParams.get('gender')
+  const routeGender: PatientFilters['gender'] =
+    requestedGender === PATIENT_GENDER.female ||
+    requestedGender === PATIENT_GENDER.male ||
+    requestedGender === PATIENT_GENDER.unspecified
+      ? requestedGender
+      : ''
+  const [filters, setFilters] = useState<PatientFilters>({
+    search: routeSearch,
+    gender: routeGender,
+    sort: PATIENT_SORT_CHOICE.nameAsc,
+  })
+  const [draft, setDraft] = useState<PatientFilters>(filters)
+  const [showFilters, setShowFilters] = useState(false)
   const [page, setPage] = useState(1)
-  const [duplicates, setDuplicates] = useState<PatientDuplicateCandidate[]>([])
-  const [reviewedInput, setReviewedInput] = useState<CreatePatientInput | null>(null)
-  const [showForm, setShowForm] = useState(false)
+  const [pageSize, setPageSize] = useState(5)
+  const [showRegistration, setShowRegistration] = useState(false)
+
+  useEffect(() => {
+    setFilters((current) => ({ ...current, search: routeSearch, gender: routeGender }))
+    setDraft((current) => ({ ...current, search: routeSearch, gender: routeGender }))
+    setPage(1)
+  }, [routeSearch, routeGender])
 
   const patientsQuery = useQuery({
-    queryKey: ['patients', search, page],
-    queryFn: () => getPatients({ search: search || undefined, page, pageSize: 20 }),
+    queryKey: ['patients', filters, page, pageSize],
+    queryFn: () =>
+      getPatients({
+        search: filters.search.trim() || undefined,
+        gender: filters.gender || undefined,
+        ...PATIENT_SORT_QUERY[filters.sort],
+        page,
+        pageSize,
+      }),
   })
 
-  const form = useForm<PatientFormValues>({
-    resolver: zodResolver(patientSchema),
-    defaultValues: {
-      fullName: '',
-      phone: '',
-      gender: '',
-      dateOfBirth: '',
-      notes: '',
+  const result = patientsQuery.data
+  const totalCount = result?.setting.totalCount ?? 0
+  const totalPages = Math.max(1, result?.setting.totalPage ?? 1)
+  const firstRow = totalCount === 0 ? 0 : (page - 1) * pageSize + 1
+  const lastRow = Math.min(page * pageSize, totalCount)
+  const genderOptions = [
+    { label: t('allGenders'), value: '' },
+    { label: t('female'), value: PATIENT_GENDER.female },
+    { label: t('male'), value: PATIENT_GENDER.male },
+    { label: t('notSpecified'), value: PATIENT_GENDER.unspecified },
+  ]
+  const activeFilterCount =
+    Number(Boolean(filters.search.trim())) + Number(Boolean(filters.gender))
+
+  function sortByHeader(ascending: PatientSortChoice, descending: PatientSortChoice) {
+    setFilters((current) => ({
+      ...current,
+      sort: current.sort === ascending ? descending : ascending,
+    }))
+    setPage(1)
+  }
+
+  function sortDirection(
+    ascending: PatientSortChoice,
+    descending: PatientSortChoice,
+  ): DataTableColumn['sortDirection'] {
+    return filters.sort === ascending
+      ? 'ascending'
+      : filters.sort === descending
+        ? 'descending'
+        : 'none'
+  }
+
+  const columns: DataTableColumn[] = [
+    {
+      key: 'number',
+      label: t('patientNumber'),
+      sortDirection: sortDirection(
+        PATIENT_SORT_CHOICE.numberAsc,
+        PATIENT_SORT_CHOICE.numberDesc,
+      ),
+      onSort: () =>
+        sortByHeader(PATIENT_SORT_CHOICE.numberAsc, PATIENT_SORT_CHOICE.numberDesc),
     },
-  })
-
-  const createMutation = useMutation({
-    mutationFn: createPatient,
-    onSuccess: async () => {
-      form.reset()
-      setDuplicates([])
-      setReviewedInput(null)
-      setShowForm(false)
-      await queryClient.invalidateQueries({ queryKey: ['patients'] })
+    {
+      key: 'name',
+      label: t('name'),
+      sortDirection: sortDirection(
+        PATIENT_SORT_CHOICE.nameAsc,
+        PATIENT_SORT_CHOICE.nameDesc,
+      ),
+      onSort: () =>
+        sortByHeader(PATIENT_SORT_CHOICE.nameAsc, PATIENT_SORT_CHOICE.nameDesc),
     },
-  })
-
-  const duplicateMutation = useMutation({
-    mutationFn: findPatientDuplicates,
-  })
-
-  const onSubmit = form.handleSubmit(async (values) => {
-    const normalized = {
-      ...values,
-      gender: values.gender || undefined,
-      dateOfBirth: values.dateOfBirth || undefined,
-      notes: values.notes || undefined,
-    }
-
-    // Do not apply an old duplicate check to patient details edited mid-request.
-    const requestKey = duplicateReviewKey(normalized)
-    let matches: PatientDuplicateCandidate[]
-    try {
-      matches = await duplicateMutation.mutateAsync(normalized)
-    } catch {
-      // Fail closed: do not create a patient when duplicate validation is unavailable.
-      return
-    }
-    const currentKey = duplicateReviewKey(form.getValues())
-    if (currentKey !== requestKey) return
-
-    if (matches.length > 0) {
-      setReviewedInput(normalized)
-      setDuplicates(matches)
-      return
-    }
-
-    setReviewedInput(null)
-    setDuplicates([])
-    createMutation.mutate(normalized)
-  })
-
-  const totalPages = useMemo(
-    () => patientsQuery.data?.setting.totalPage ?? 1,
-    [patientsQuery.data],
-  )
-  const hasExactPhoneDuplicate = duplicates.some((patient) => patient.matchReason === 'phone')
+    {
+      key: 'phone',
+      label: t('phone'),
+      sortDirection: sortDirection(
+        PATIENT_SORT_CHOICE.phoneAsc,
+        PATIENT_SORT_CHOICE.phoneDesc,
+      ),
+      onSort: () =>
+        sortByHeader(PATIENT_SORT_CHOICE.phoneAsc, PATIENT_SORT_CHOICE.phoneDesc),
+    },
+    {
+      key: 'gender',
+      label: t('gender'),
+      sortDirection: sortDirection(
+        PATIENT_SORT_CHOICE.genderAsc,
+        PATIENT_SORT_CHOICE.genderDesc,
+      ),
+      onSort: () =>
+        sortByHeader(PATIENT_SORT_CHOICE.genderAsc, PATIENT_SORT_CHOICE.genderDesc),
+    },
+    { key: 'actions', label: t('actions') },
+  ]
 
   return (
-    <main className="page-shell">
-      <section className="page-header">
-        <div>
-          <p className="eyebrow">Patient management</p>
-          <h1>Patients</h1>
-          <p className="muted">
-            Search, review, and register clinic patients.
-          </p>
-        </div>
-        <div className="actions">
-          {auth.hasPermission('Patient_Create') && (
-            <button className="button primary" onClick={() => setShowForm((value) => !value)}>
-              {showForm ? 'Close' : 'Add patient'}
+    <main className="page-shell auran-workspace-page patients-page">
+      <PageHeader
+        eyebrow={t('clinic')}
+        title={t('title')}
+        subtitle={t('subtitle')}
+        actions={
+          auth.hasPermission('Patient_Create') && (
+            <button
+              className="button primary patients-register-button"
+              type="button"
+              onClick={() => setShowRegistration(true)}
+            >
+              <Plus size={15} aria-hidden="true" />
+              {t('register')}
             </button>
-          )}
-          {auth.hasPermission('Reports_View') && (
-            <Link className="button secondary nav-button" to="/dashboard">Dashboard</Link>
-          )}
-          {auth.hasPermission('Reports_View') && (
-            <Link className="button secondary nav-button" to="/reports">
-              Reports
-            </Link>
-          )}
-          {auth.hasPermission('Settings_View') && (
-            <Link className="button secondary nav-button" to="/settings">
-              Settings
-            </Link>
-          )}
-          {(auth.hasPermission('Users_View') || auth.hasPermission('RBAC_View')) && (
-            <Link className="button secondary nav-button" to="/employees">
-              Employees
-            </Link>
-          )}
-          {auth.hasPermission('Queue_View') && (
-            <Link className="button secondary nav-button" to="/queue">
-              Live queue
-            </Link>
-          )}
-          <button className="button secondary" onClick={() => void auth.signOut()}>
-            Sign out
-          </button>
-        </div>
-      </section>
+          )
+        }
+      />
 
-      {showForm && (
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Register patient</h2>
-              <p className="muted">Duplicate candidates are checked before creation.</p>
-            </div>
+      <SectionPanel
+        title={t('title')}
+        className="patients-card"
+        actions={
+          <div className="patients-filter-actions">
+            <button
+              type="button"
+              className="button secondary"
+              disabled={activeFilterCount === 0}
+              onClick={() => {
+                setFilters((current) => ({ ...current, search: '', gender: '' }))
+                setPage(1)
+              }}
+            >
+              {t('clearFilters')}
+            </button>
+            <button
+              type="button"
+              className="button secondary patients-filter-button"
+              onClick={() => {
+                setDraft(filters)
+                setShowFilters(true)
+              }}
+            >
+              <ListFilter size={16} aria-hidden="true" />
+              {t('filters')}
+              {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
+            </button>
           </div>
+        }
+      >
+        {patientsQuery.isLoading && <p className="patients-state">{t('loading')}</p>}
+        {patientsQuery.isError && (
+          <div className="patients-state" role="alert">
+            <p>{t('loadError')}</p>
+            <button
+              className="button secondary"
+              type="button"
+              onClick={() => patientsQuery.refetch()}
+            >
+              {t('retry')}
+            </button>
+          </div>
+        )}
+        {result && result.data.length === 0 && (
+          <p className="patients-state">{t('empty')}</p>
+        )}
 
-          <form
-            className="patient-form"
-            onSubmit={onSubmit}
-            onChange={() => {
-              setDuplicates([])
-              setReviewedInput(null)
-            }}
+        {result && result.data.length > 0 && (
+          <DataTable
+            columns={columns}
+            className="patients-table"
+            wrapClassName="patients-table-wrap"
           >
-            <label>
-              <span>Full name</span>
-              <input {...form.register('fullName')} />
-              {form.formState.errors.fullName && (
-                <small className="field-error">{form.formState.errors.fullName.message}</small>
-              )}
-            </label>
+            {result.data.map((patient) => (
+              <tr key={patient.id}>
+                <td className="patients-number" dir="ltr">
+                  {patient.patientNumber}
+                </td>
+                <td>
+                  <Link className="patients-name" to={`/patients/${patient.id}`}>
+                    {patient.fullName}
+                  </Link>
+                </td>
+                <td className="patients-phone" dir="ltr">
+                  {patient.phone}
+                </td>
+                <td>
+                  <span className="patients-gender">
+                    {patient.gender === 'Female'
+                      ? t('female')
+                      : patient.gender === 'Male'
+                        ? t('male')
+                        : t('notSpecified')}
+                  </span>
+                </td>
+                <td>
+                  <div className="patients-row-actions">
+                    <Link to={`/patients/${patient.id}`}>
+                      <UserRound size={13} aria-hidden="true" />
+                      {t('open')}
+                    </Link>
+                    {auth.hasPermission('Patient_Edit_Basic') && (
+                      <Link to={`/patients/${patient.id}?edit=1`}>
+                        <Pencil size={13} aria-hidden="true" />
+                        {t('edit')}
+                      </Link>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        )}
 
-            <label>
-              <span>Phone</span>
-              <input {...form.register('phone')} inputMode="tel" />
-              {form.formState.errors.phone && (
-                <small className="field-error">{form.formState.errors.phone.message}</small>
-              )}
-            </label>
-
-            <label>
-              <span>Gender</span>
-              <select {...form.register('gender')}>
-                <option value="">Not specified</option>
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
-              </select>
-            </label>
-
-            <label>
-              <span>Date of birth</span>
-              <input type="date" {...form.register('dateOfBirth')} />
-            </label>
-
-            <label className="full-width">
-              <span>Notes</span>
-              <textarea rows={4} {...form.register('notes')} />
-            </label>
-
-            {duplicates.length > 0 && (
-              <div className="duplicate-warning full-width" role="alert">
-                <strong>Possible duplicate patient</strong>
-                <p>
-                  {hasExactPhoneDuplicate
-                    ? 'A patient already uses this phone number. Edit the details or open the existing patient.'
-                    : 'Review these records before creating a new patient.'}
-                </p>
-                <ul>
-                  {duplicates.map((patient) => (
-                    <li key={patient.id}>
-                      <span>{patient.fullName}</span>
-                      <span>{patient.patientNumber}</span>
-                      <span>{patient.phone}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="button secondary"
-                    onClick={() => {
-                      setDuplicates([])
-                      setReviewedInput(null)
-                    }}
-                  >
-                    Edit details
-                  </button>
-                  {!hasExactPhoneDuplicate && (
-                    <button
-                      type="button"
-                      className="button danger"
-                      onClick={() => {
-                        if (!reviewedInput ||
-                            duplicateReviewKey(form.getValues()) !== duplicateReviewKey(reviewedInput)) {
-                          setDuplicates([])
-                          setReviewedInput(null)
-                          return
-                        }
-                        createMutation.mutate(reviewedInput)
-                      }}
-                    >
-                      Create anyway
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {duplicateMutation.isError && (
-              <p className="field-error full-width" role="alert">
-                Unable to check for duplicate patients. Please retry saving when the service is available.
-              </p>
-            )}
-
-            {createMutation.isError && (
-              <p className="field-error full-width">
-                Unable to create patient. Please review the details and try again.
-              </p>
-            )}
-
-            <div className="actions full-width">
-              <button
-                className="button primary"
-                type="submit"
-                disabled={duplicateMutation.isPending || createMutation.isPending}
-              >
-                {duplicateMutation.isPending ? 'Checking…' : 'Save patient'}
-              </button>
-            </div>
-          </form>
-        </section>
-      )}
-
-      <section className="panel">
-        <div className="toolbar">
-          <input
-            className="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
+        {result && (
+          <TablePagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={totalCount}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size)
               setPage(1)
             }}
-            placeholder="Search by name, phone, or patient number"
-            aria-label="Search patients"
+            labels={{
+              rowsPerPage: t('rowsPerPage'),
+              previous: t('previous'),
+              next: t('next'),
+              page: t('page', { current: page, total: totalPages }),
+              showing: t('showing', {
+                first: firstRow,
+                last: lastRow,
+                total: totalCount,
+              }),
+            }}
           />
+        )}
+      </SectionPanel>
+
+      <FilterDialog
+        header={t('filters')}
+        visible={showFilters}
+        modal
+        draggable={false}
+        resizable={false}
+        onHide={() => setShowFilters(false)}
+        footer={
+          <div className="auran-filter-footer">
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() =>
+                setDraft({
+                  search: '',
+                  gender: '',
+                  sort: filters.sort,
+                })
+              }
+            >
+              {t('clearFilters')}
+            </button>
+            <button
+              type="button"
+              className="button primary"
+              onClick={() => {
+                setFilters(draft)
+                setPage(1)
+                setShowFilters(false)
+              }}
+            >
+              {t('applyFilters')}
+            </button>
+          </div>
+        }
+      >
+        <div className="auran-filter-fields">
+          <label htmlFor="patient-filter-search">
+            {t('searchLabel')}
+            <InputText
+              id="patient-filter-search"
+              className="auran-prime-field"
+              value={draft.search}
+              placeholder={t('searchPlaceholder')}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  search: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label htmlFor="patient-filter-gender">
+            {t('gender')}
+            <Dropdown
+              inputId="patient-filter-gender"
+              className="auran-prime-field"
+              panelClassName="auran-prime-panel"
+              value={draft.gender}
+              options={genderOptions}
+              optionLabel="label"
+              optionValue="value"
+              filter
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  gender: event.value as PatientFilters['gender'],
+                }))
+              }
+            />
+          </label>
         </div>
+      </FilterDialog>
 
-        {patientsQuery.isLoading && <p className="state">Loading patients…</p>}
-        {patientsQuery.isError && (
-          <p className="state error">Unable to load patients.</p>
-        )}
-        {patientsQuery.data && patientsQuery.data.data.length === 0 && (
-          <p className="state">No patients found.</p>
-        )}
-
-        {patientsQuery.data && patientsQuery.data.data.length > 0 && (
-          <>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Patient no.</th>
-                    <th>Name</th>
-                    <th>Phone</th>
-                    <th>Date of birth</th>
-                    <th>Gender</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {patientsQuery.data.data.map((patient) => (
-                    <tr key={patient.id}>
-                      <td className="mono">{patient.patientNumber}</td>
-                      <td><Link className="patient-link" to={`/patients/${patient.id}`}><strong>{patient.fullName}</strong></Link></td>
-                      <td className="mono">{patient.phone}</td>
-                      <td>{patient.dateOfBirth ?? '—'}</td>
-                      <td>{patient.gender ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <footer className="pagination">
-              <span>
-                Page {patientsQuery.data.setting.currentPage} of {totalPages}
-              </span>
-              <div className="actions">
-                <button
-                  className="button secondary"
-                  disabled={page <= 1}
-                  onClick={() => setPage((value) => value - 1)}
-                >
-                  Previous
-                </button>
-                <button
-                  className="button secondary"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((value) => value + 1)}
-                >
-                  Next
-                </button>
-              </div>
-            </footer>
-          </>
-        )}
-      </section>
+      {showRegistration && (
+        <PatientRegistrationDialog onClose={() => setShowRegistration(false)} />
+      )}
     </main>
   )
 }

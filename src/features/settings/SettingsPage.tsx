@@ -1,17 +1,19 @@
+import './settings.css'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { InputText } from 'primereact/inputtext'
+import { InputTextarea } from 'primereact/inputtextarea'
+import { Dropdown } from 'primereact/dropdown'
+import { InputNumber } from 'primereact/inputnumber'
 import { useAuth } from '../auth/AuthContext'
+import { PageHeader } from '../../components/shared/layout/PageHeader'
 import { WorkflowConfigurationPanel } from '../workflow/WorkflowConfigurationPanel'
 import { PatientProfileConfigurationPanel } from '../patientProfileAdmin/PatientProfileConfigurationPanel'
 import { ClinicalFieldConfigurationPanel } from '../clinicalFieldAdmin/ClinicalFieldConfigurationPanel'
 import { ClinicalOrderSectionConfigurationPanel } from '../clinicalOrderConfig/ClinicalOrderSectionConfigurationPanel'
 import { DocumentationPolicyPanel } from '../documentationPolicies/DocumentationPolicyPanel'
-import {
-  getClinicSettings,
-  getClinicSettingsLookups,
-  updateClinicSettings,
-} from './api'
+import { getClinicSettings, getClinicSettingsLookups, updateClinicSettings } from './api'
 import type { UpdateClinicSettingsInput } from './types'
 
 const emptyForm: UpdateClinicSettingsInput = {
@@ -37,12 +39,35 @@ const emptyForm: UpdateClinicSettingsInput = {
   prescriptionFooter: '',
 }
 
+type SettingsTab =
+  'general' | 'branding' | 'workflow' | 'medical' | 'orders' | 'documentation'
+
+const settingsTabs: {
+  key: SettingsTab
+  label:
+    | 'general'
+    | 'brandingTitle'
+    | 'workflowTab'
+    | 'medicalTab'
+    | 'ordersTab'
+    | 'documentationTab'
+}[] = [
+  { key: 'general', label: 'general' },
+  { key: 'branding', label: 'brandingTitle' },
+  { key: 'workflow', label: 'workflowTab' },
+  { key: 'medical', label: 'medicalTab' },
+  { key: 'orders', label: 'ordersTab' },
+  { key: 'documentation', label: 'documentationTab' },
+]
+
 export function SettingsPage() {
+  const { t } = useTranslation('settings')
   const auth = useAuth()
   const queryClient = useQueryClient()
   const canView = auth.hasPermission('Settings_View')
   const canManage = auth.hasPermission('Settings_Manage')
   const [form, setForm] = useState<UpdateClinicSettingsInput>(emptyForm)
+  const [tab, setTab] = useState<SettingsTab>('general')
 
   const settingsQuery = useQuery({
     queryKey: ['clinic-settings'],
@@ -94,7 +119,7 @@ export function SettingsPage() {
   if (!canView) {
     return (
       <main className="page-shell">
-        <p className="state error">You do not have permission to view clinic settings.</p>
+        <p className="state error">{t('forbidden')}</p>
       </main>
     )
   }
@@ -109,311 +134,355 @@ export function SettingsPage() {
   const disabled = !canManage
 
   return (
-    <main className="page-shell">
-      <section className="page-header">
-        <div>
-          <p className="eyebrow">Administration</p>
-          <h1>Clinic settings</h1>
-          <p className="muted">
-            Configure branding, localization, patient numbering, contact details, and clinical defaults.
-          </p>
-        </div>
-        <div className="actions">
-          {auth.hasPermission('Audit_View') && (
-            <Link className="button secondary nav-button" to="/audit">Audit</Link>
-          )}
-          {auth.hasPermission('Reports_View') && (
-            <Link className="button secondary nav-button" to="/reports">Dashboard</Link>
-          )}
-          {(auth.hasPermission('Users_View') || auth.hasPermission('RBAC_View')) && (
-            <Link className="button secondary nav-button" to="/employees">Employees</Link>
-          )}
-          <Link className="button secondary nav-button" to="/patients">Patients</Link>
-        </div>
-      </section>
+    <main className="page-shell auran-workspace-page settings-page">
+      <PageHeader eyebrow={t('eyebrow')} title={t('title')} subtitle={t('subtitle')} />
 
-      {settingsQuery.isLoading && <p className="state">Loading clinic settings…</p>}
-      {settingsQuery.isError && <p className="state error">Unable to load clinic settings.</p>}
+      <nav className="settings-tabs" aria-label={t('title')}>
+        {settingsTabs.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            className={tab === item.key ? 'is-active' : ''}
+            aria-current={tab === item.key ? 'page' : undefined}
+            onClick={() => setTab(item.key)}
+          >
+            {t(item.label)}
+          </button>
+        ))}
+      </nav>
+
+      {settingsQuery.isLoading && <p className="state">{t('loading')}</p>}
+      {settingsQuery.isError && <p className="state error">{t('loadError')}</p>}
 
       {settingsQuery.data && (
         <>
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>General</h2>
-                <p className="muted">
-                  Clinic code: <span className="mono">{settingsQuery.data.clinicCode}</span>
-                </p>
+          {tab === 'general' && (
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>{t('general')}</h2>
+                  <p className="muted">
+                    Clinic code:{' '}
+                    <span className="mono">{settingsQuery.data.clinicCode}</span>
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="settings-grid">
-              <label>
-                <span>Clinic name</span>
-                <input
-                  value={form.clinicName}
-                  disabled={disabled}
-                  onChange={(event) => updateField('clinicName', event.target.value)}
-                />
-              </label>
+              <div className="settings-grid">
+                <label>
+                  <span>{t('clinicName')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.clinicName}
+                    disabled={disabled}
+                    onChange={(event) => updateField('clinicName', event.target.value)}
+                  />
+                </label>
 
-              <label>
-                <span>Patient number prefix</span>
-                <input
-                  value={form.patientNumberPrefix ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('patientNumberPrefix', event.target.value)}
-                  placeholder="PAT"
-                />
-              </label>
+                <label>
+                  <span>{t('patientNumberPrefix')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.patientNumberPrefix ?? ''}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      updateField('patientNumberPrefix', event.target.value)
+                    }
+                    placeholder="PAT"
+                  />
+                </label>
 
-              <label>
-                <span>Documentation reminder hours</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="720"
-                  value={form.documentationReminderHours}
-                  disabled={disabled}
-                  onChange={(event) =>
-                    updateField('documentationReminderHours', Number(event.target.value))
-                  }
-                />
-              </label>
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Branding & welcome</h2>
-                <p className="muted">Clinic-level identity used by production surfaces.</p>
+                <label>
+                  <span>{t('reminderHours')}</span>
+                  <InputNumber
+                    className="auran-prime-field"
+                    min={1}
+                    max={720}
+                    useGrouping={false}
+                    value={form.documentationReminderHours}
+                    disabled={disabled}
+                    onValueChange={(event) =>
+                      updateField('documentationReminderHours', event.value ?? 1)
+                    }
+                  />
+                </label>
               </div>
-            </div>
-
-            <div className="settings-grid">
-              <label className="full-width">
-                <span>Logo URL</span>
-                <input
-                  value={form.logoUrl ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('logoUrl', event.target.value)}
-                />
-              </label>
-
-              <label>
-                <span>Primary color</span>
-                <input
-                  value={form.primaryColor ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('primaryColor', event.target.value)}
-                  placeholder="#1f2937"
-                />
-              </label>
-
-              <label>
-                <span>Secondary color</span>
-                <input
-                  value={form.secondaryColor ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('secondaryColor', event.target.value)}
-                  placeholder="#e5e7eb"
-                />
-              </label>
-
-              <label>
-                <span>Font family</span>
-                <input
-                  value={form.fontFamily ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('fontFamily', event.target.value)}
-                />
-              </label>
-
-              <label>
-                <span>Welcome button text</span>
-                <input
-                  value={form.welcomeButtonText ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('welcomeButtonText', event.target.value)}
-                />
-              </label>
-
-              <label className="full-width">
-                <span>Welcome title</span>
-                <input
-                  value={form.welcomeTitle ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('welcomeTitle', event.target.value)}
-                />
-              </label>
-
-              <label className="full-width">
-                <span>Welcome message</span>
-                <textarea
-                  rows={4}
-                  value={form.welcomeMessage ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('welcomeMessage', event.target.value)}
-                />
-              </label>
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Localization</h2>
-                <p className="muted">Timezone and locale are clinic-specific.</p>
+            </section>
+          )}
+          {tab === 'branding' && (
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>{t('brandingTitle')}</h2>
+                  <p className="muted">{t('brandingSubtitle')}</p>
+                </div>
               </div>
-            </div>
 
-            <div className="settings-grid">
-              <label>
-                <span>Timezone</span>
-                <select
-                  value={form.timeZoneId ?? ''}
-                  disabled={disabled || lookupsQuery.isLoading}
-                  onChange={(event) => updateField('timeZoneId', event.target.value)}
-                >
-                  <option value="">Not configured</option>
-                  {(lookupsQuery.data?.timeZones ?? []).map((timeZone) => (
-                    <option key={timeZone.id} value={timeZone.id}>
-                      {timeZone.displayName}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="settings-grid">
+                <label className="full-width">
+                  <span>{t('logoUrl')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.logoUrl ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('logoUrl', event.target.value)}
+                  />
+                </label>
 
-              <label>
-                <span>Locale</span>
-                <select
-                  value={form.locale ?? ''}
-                  disabled={disabled || lookupsQuery.isLoading}
-                  onChange={(event) => updateField('locale', event.target.value)}
-                >
-                  <option value="">Not configured</option>
-                  {(lookupsQuery.data?.locales ?? []).map((locale) => (
-                    <option key={locale.code} value={locale.code}>
-                      {locale.displayName} — {locale.nativeName}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <label>
+                  <span>{t('primaryColor')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.primaryColor ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('primaryColor', event.target.value)}
+                    placeholder="#1f2937"
+                  />
+                </label>
 
-              <label>
-                <span>Date format</span>
-                <input
-                  value={form.dateFormat ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('dateFormat', event.target.value)}
-                  placeholder="dd/MM/yyyy"
-                />
-              </label>
+                <label>
+                  <span>{t('secondaryColor')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.secondaryColor ?? ''}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      updateField('secondaryColor', event.target.value)
+                    }
+                    placeholder="#e5e7eb"
+                  />
+                </label>
 
-              <label>
-                <span>Time format</span>
-                <input
-                  value={form.timeFormat ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('timeFormat', event.target.value)}
-                  placeholder="HH:mm"
-                />
-              </label>
-            </div>
-          </section>
+                <label>
+                  <span>{t('fontFamily')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.fontFamily ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('fontFamily', event.target.value)}
+                  />
+                </label>
 
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Contact</h2>
-                <p className="muted">Public and operational clinic contact information.</p>
+                <label>
+                  <span>{t('welcomeButton')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.welcomeButtonText ?? ''}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      updateField('welcomeButtonText', event.target.value)
+                    }
+                  />
+                </label>
+
+                <label className="full-width">
+                  <span>{t('welcomeTitle')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.welcomeTitle ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('welcomeTitle', event.target.value)}
+                  />
+                </label>
+
+                <label className="full-width">
+                  <span>{t('welcomeMessage')}</span>
+                  <InputTextarea
+                    className="auran-prime-field"
+                    rows={4}
+                    value={form.welcomeMessage ?? ''}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      updateField('welcomeMessage', event.target.value)
+                    }
+                  />
+                </label>
               </div>
-            </div>
-
-            <div className="settings-grid">
-              <label>
-                <span>Phone</span>
-                <input
-                  value={form.phone ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('phone', event.target.value)}
-                />
-              </label>
-
-              <label>
-                <span>Email</span>
-                <input
-                  type="email"
-                  value={form.email ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('email', event.target.value)}
-                />
-              </label>
-
-              <label className="full-width">
-                <span>Address</span>
-                <textarea
-                  rows={3}
-                  value={form.address ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('address', event.target.value)}
-                />
-              </label>
-
-              <label className="full-width">
-                <span>Website</span>
-                <input
-                  value={form.website ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('website', event.target.value)}
-                />
-              </label>
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-heading">
-              <div>
-                <h2>Prescription defaults</h2>
-                <p className="muted">Default header and footer text for clinical orders/prescriptions.</p>
+            </section>
+          )}
+          {tab === 'general' && (
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>{t('localizationTitle')}</h2>
+                  <p className="muted">{t('localizationSubtitle')}</p>
+                </div>
               </div>
-            </div>
 
-            <div className="settings-grid">
-              <label className="full-width">
-                <span>Prescription header</span>
-                <textarea
-                  rows={4}
-                  value={form.prescriptionHeader ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('prescriptionHeader', event.target.value)}
-                />
-              </label>
+              <div className="settings-grid">
+                <label>
+                  <span>{t('timeZone')}</span>
+                  <Dropdown
+                    className="auran-prime-field"
+                    value={form.timeZoneId ?? ''}
+                    disabled={disabled || lookupsQuery.isLoading}
+                    options={[
+                      { label: t('notConfigured'), value: '' },
+                      ...(lookupsQuery.data?.timeZones ?? []).map((timeZone) => ({
+                        label: timeZone.displayName,
+                        value: timeZone.id,
+                      })),
+                    ]}
+                    optionLabel="label"
+                    optionValue="value"
+                    filter
+                    panelClassName="auran-prime-panel"
+                    onChange={(event) => updateField('timeZoneId', event.value as string)}
+                  />
+                </label>
 
-              <label className="full-width">
-                <span>Prescription footer</span>
-                <textarea
-                  rows={4}
-                  value={form.prescriptionFooter ?? ''}
-                  disabled={disabled}
-                  onChange={(event) => updateField('prescriptionFooter', event.target.value)}
-                />
-              </label>
-            </div>
-          </section>
+                <label>
+                  <span>{t('locale')}</span>
+                  <Dropdown
+                    className="auran-prime-field"
+                    value={form.locale ?? ''}
+                    disabled={disabled || lookupsQuery.isLoading}
+                    options={[
+                      { label: t('notConfigured'), value: '' },
+                      ...(lookupsQuery.data?.locales ?? []).map((locale) => ({
+                        label: `${locale.displayName} — ${locale.nativeName}`,
+                        value: locale.code,
+                      })),
+                    ]}
+                    optionLabel="label"
+                    optionValue="value"
+                    filter
+                    panelClassName="auran-prime-panel"
+                    onChange={(event) => updateField('locale', event.value as string)}
+                  />
+                </label>
 
-          <WorkflowConfigurationPanel />
-          <PatientProfileConfigurationPanel />
-          <ClinicalFieldConfigurationPanel />
-          <ClinicalOrderSectionConfigurationPanel />
-          <DocumentationPolicyPanel />
+                <label>
+                  <span>{t('dateFormat')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.dateFormat ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('dateFormat', event.target.value)}
+                    placeholder="dd/MM/yyyy"
+                  />
+                </label>
 
-          {canManage && (
+                <label>
+                  <span>{t('timeFormat')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.timeFormat ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('timeFormat', event.target.value)}
+                    placeholder="HH:mm"
+                  />
+                </label>
+              </div>
+            </section>
+          )}
+          {tab === 'general' && (
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>{t('contactTitle')}</h2>
+                  <p className="muted">{t('contactSubtitle')}</p>
+                </div>
+              </div>
+
+              <div className="settings-grid">
+                <label>
+                  <span>{t('phone')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.phone ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('phone', event.target.value)}
+                  />
+                </label>
+
+                <label>
+                  <span>{t('email')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    type="email"
+                    value={form.email ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('email', event.target.value)}
+                  />
+                </label>
+
+                <label className="full-width">
+                  <span>{t('address')}</span>
+                  <InputTextarea
+                    className="auran-prime-field"
+                    rows={3}
+                    value={form.address ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('address', event.target.value)}
+                  />
+                </label>
+
+                <label className="full-width">
+                  <span>{t('website')}</span>
+                  <InputText
+                    className="auran-prime-field"
+                    value={form.website ?? ''}
+                    disabled={disabled}
+                    onChange={(event) => updateField('website', event.target.value)}
+                  />
+                </label>
+              </div>
+            </section>
+          )}
+          {tab === 'orders' && (
+            <section className="panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>{t('prescriptionTitle')}</h2>
+                  <p className="muted">{t('prescriptionSubtitle')}</p>
+                </div>
+              </div>
+
+              <div className="settings-grid">
+                <label className="full-width">
+                  <span>{t('prescriptionHeader')}</span>
+                  <InputTextarea
+                    className="auran-prime-field"
+                    rows={4}
+                    value={form.prescriptionHeader ?? ''}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      updateField('prescriptionHeader', event.target.value)
+                    }
+                  />
+                </label>
+
+                <label className="full-width">
+                  <span>{t('prescriptionFooter')}</span>
+                  <InputTextarea
+                    className="auran-prime-field"
+                    rows={4}
+                    value={form.prescriptionFooter ?? ''}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      updateField('prescriptionFooter', event.target.value)
+                    }
+                  />
+                </label>
+              </div>
+            </section>
+          )}
+          {tab === 'workflow' && <WorkflowConfigurationPanel />}
+          {tab === 'medical' && (
+            <>
+              <PatientProfileConfigurationPanel />
+              <ClinicalFieldConfigurationPanel />
+            </>
+          )}
+          {tab === 'orders' && <ClinicalOrderSectionConfigurationPanel />}
+          {tab === 'documentation' && <DocumentationPolicyPanel />}
+
+          {canManage && ['general', 'branding', 'orders'].includes(tab) && (
             <section className="settings-save-bar">
               <div>
-                <strong>Save clinic configuration</strong>
-                <p className="muted">Changes affect the authenticated clinic only.</p>
+                <strong>{t('saveTitle')}</strong>
+                <p className="muted">{t('saveSubtitle')}</p>
               </div>
               <button
                 className="button primary"
@@ -422,36 +491,38 @@ export function SettingsPage() {
                   !form.clinicName.trim() ||
                   form.documentationReminderHours < 1
                 }
-                onClick={() => mutation.mutate({
-                  ...form,
-                  clinicName: form.clinicName.trim(),
-                  patientNumberPrefix: form.patientNumberPrefix?.trim() || undefined,
-                  logoUrl: form.logoUrl?.trim() || undefined,
-                  primaryColor: form.primaryColor?.trim() || undefined,
-                  secondaryColor: form.secondaryColor?.trim() || undefined,
-                  fontFamily: form.fontFamily?.trim() || undefined,
-                  welcomeTitle: form.welcomeTitle?.trim() || undefined,
-                  welcomeMessage: form.welcomeMessage?.trim() || undefined,
-                  welcomeButtonText: form.welcomeButtonText?.trim() || undefined,
-                  timeZoneId: form.timeZoneId || undefined,
-                  locale: form.locale || undefined,
-                  dateFormat: form.dateFormat?.trim() || undefined,
-                  timeFormat: form.timeFormat?.trim() || undefined,
-                  phone: form.phone?.trim() || undefined,
-                  email: form.email?.trim() || undefined,
-                  address: form.address?.trim() || undefined,
-                  website: form.website?.trim() || undefined,
-                  prescriptionHeader: form.prescriptionHeader?.trim() || undefined,
-                  prescriptionFooter: form.prescriptionFooter?.trim() || undefined,
-                })}
+                onClick={() =>
+                  mutation.mutate({
+                    ...form,
+                    clinicName: form.clinicName.trim(),
+                    patientNumberPrefix: form.patientNumberPrefix?.trim() || undefined,
+                    logoUrl: form.logoUrl?.trim() || undefined,
+                    primaryColor: form.primaryColor?.trim() || undefined,
+                    secondaryColor: form.secondaryColor?.trim() || undefined,
+                    fontFamily: form.fontFamily?.trim() || undefined,
+                    welcomeTitle: form.welcomeTitle?.trim() || undefined,
+                    welcomeMessage: form.welcomeMessage?.trim() || undefined,
+                    welcomeButtonText: form.welcomeButtonText?.trim() || undefined,
+                    timeZoneId: form.timeZoneId || undefined,
+                    locale: form.locale || undefined,
+                    dateFormat: form.dateFormat?.trim() || undefined,
+                    timeFormat: form.timeFormat?.trim() || undefined,
+                    phone: form.phone?.trim() || undefined,
+                    email: form.email?.trim() || undefined,
+                    address: form.address?.trim() || undefined,
+                    website: form.website?.trim() || undefined,
+                    prescriptionHeader: form.prescriptionHeader?.trim() || undefined,
+                    prescriptionFooter: form.prescriptionFooter?.trim() || undefined,
+                  })
+                }
               >
-                {mutation.isPending ? 'Saving…' : 'Save settings'}
+                {mutation.isPending ? t('saving') : t('save')}
               </button>
             </section>
           )}
 
-          {mutation.isSuccess && <p className="state">Clinic settings saved.</p>}
-          {mutation.isError && <p className="state error">Unable to save clinic settings.</p>}
+          {mutation.isSuccess && <p className="state">{t('saved')}</p>}
+          {mutation.isError && <p className="state error">{t('saveError')}</p>}
         </>
       )}
     </main>

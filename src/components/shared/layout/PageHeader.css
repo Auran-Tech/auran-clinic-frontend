@@ -1,0 +1,69 @@
+.page-shell.auran-workspace-page {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--auran-border);
+  border-radius: 24px;
+  background: var(--auran-page-panel);
+}
+
+.auran-page-header {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--auran-border);
+  border-radius: 19px;
+  color: var(--auran-text);
+  background: var(--auran-surface);
+}
+
+.auran-page-eyebrow {
+  width: fit-content;
+  padding: 5px 9px;
+  border: 1px solid var(--auran-border);
+  border-radius: 999px;
+  color: var(--auran-muted);
+  background: var(--auran-surface-soft);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.auran-page-heading-row,
+.auran-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auran-page-heading-row {
+  justify-content: space-between;
+}
+
+.auran-page-heading-row h1 {
+  margin: 0 0 5px;
+  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
+}
+
+.auran-page-heading-row p {
+  margin: 0;
+  color: var(--auran-muted);
+  font-size: 0.81rem;
+}
+
+.auran-page-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 620px) {
+  .auran-page-heading-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .auran-page-actions {
+    justify-content: flex-start;
+  }
+}
