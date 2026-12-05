@@ -1,27 +1,47 @@
 :root {
-  --auran-bg: #070d1c;
-  --auran-sidebar: #0b1327;
-  --auran-surface: #111c34;
-  --auran-surface-soft: #17243e;
-  --auran-border: #293852;
+  --auran-bg: #0c1722;
+  --auran-sidebar: #102332;
+  --auran-surface: #172b39;
+  --auran-surface-soft: #213847;
+  --auran-border: #365161;
   --auran-text: #f1f5fb;
-  --auran-muted: #a4b2cb;
-  --auran-blue: #4c8dff;
-  --auran-page-panel: #0e1930;
+  --auran-muted: #b4c5ce;
+  --auran-primary: #80c5d2;
+  --auran-button-primary: #28788c;
+  --auran-accent: #e4aa79;
+  --auran-blue: var(--auran-primary);
+  --auran-page-panel: #142633;
+  --auran-status-waiting: #76b7d1;
+  --auran-status-progress: #75c3a7;
+  --auran-status-done: #8dcca5;
+  --auran-status-cancelled: #bdc3cc;
+  --auran-status-urgent: #f0a38e;
+  --auran-radius-panel: 14px;
+  --auran-radius-control: 8px;
+  --auran-shadow-panel: 0 8px 24px #06111a26;
   color: var(--auran-text);
   background: var(--auran-bg);
 }
 
 html[data-theme='light'] {
-  --auran-bg: #e4e7ee;
-  --auran-sidebar: #f8fafc;
+  --auran-bg: #f5f8f9;
+  --auran-sidebar: #fbfdfd;
   --auran-surface: #fff;
-  --auran-surface-soft: #f2f5fa;
-  --auran-border: #e1e7ef;
-  --auran-text: #0f172a;
-  --auran-muted: #64748b;
-  --auran-blue: #2563eb;
-  --auran-page-panel: #edf2f8;
+  --auran-surface-soft: #f1f6f8;
+  --auran-border: #d8e2e7;
+  --auran-text: #153247;
+  --auran-muted: #526476;
+  --auran-primary: #17687a;
+  --auran-button-primary: #17687a;
+  --auran-accent: #b65f3c;
+  --auran-blue: var(--auran-primary);
+  --auran-page-panel: #eef4f6;
+  --auran-status-waiting: #1c678b;
+  --auran-status-progress: #13785f;
+  --auran-status-done: #277544;
+  --auran-status-cancelled: #596776;
+  --auran-status-urgent: #ae4532;
+  --auran-shadow-panel: 0 5px 18px #16394a0d;
 }
 
 html[data-theme='light'] body {
@@ -29,15 +49,15 @@ html[data-theme='light'] body {
 }
 
 html[data-theme='light'] a {
-  color: #2563eb;
+  color: var(--auran-primary);
 }
 
 html[data-theme='light'] .eyebrow {
-  color: #2563eb;
+  color: var(--auran-primary);
 }
 
 html[data-theme='light'] .panel {
-  box-shadow: 0 10px 28px #0f172a0b;
+  box-shadow: var(--auran-shadow-panel);
 }
 
 html[data-theme='light'] input,
@@ -51,7 +71,7 @@ html[data-theme='light'] .search {
 
 html[data-theme='light'] input::placeholder,
 html[data-theme='light'] textarea::placeholder {
-  color: #64748b;
+  color: var(--auran-muted);
 }
 
 html[data-theme='light'] tbody tr:hover {
@@ -85,7 +105,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #87b4ff;
+  outline: 2px solid var(--auran-primary);
   outline-offset: 2px;
 }
 .eyebrow {
@@ -100,7 +120,7 @@ th {
   background: var(--auran-surface);
   border-color: var(--auran-border);
   color: var(--auran-text);
-  box-shadow: 0 10px 28px #0309172b;
+  box-shadow: var(--auran-shadow-panel);
 }
 input,
 select,
@@ -131,12 +151,12 @@ tbody tr:hover {
 }
 .button.primary,
 .primary {
-  background: #3d7be0;
+  background: var(--auran-button-primary);
   color: #fff;
 }
 .button.primary:hover,
 .primary:hover {
-  background: #5290f7;
+  background: color-mix(in srgb, var(--auran-button-primary) 82%, var(--auran-text));
 }
 .button.secondary,
 .secondary {
