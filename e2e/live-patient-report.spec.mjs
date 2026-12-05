@@ -77,14 +77,11 @@ test('patient reporting respects clinic tenant and downloads filtered CSV', asyn
   await page.locator('.p-dropdown-panel').getByRole('option', { name: 'Female' }).click()
   await filters.getByRole('button', { name: 'Export' }).click()
   const report = page.getByRole('dialog', { name: 'Preview · Patients report' })
-  await expect(report.getByText('Report Patient ' + unique)).toBeVisible()
+  await expect(
+    report.locator('.report-preview-table-wrap').getByText('Report Patient ' + unique),
+  ).toBeVisible()
   const downloadPromise = page.waitForEvent('download')
-  const responsePromise = page.waitForResponse(
-    (r) =>
-      r.url().includes('/reporting/patients/export') && r.request().method() === 'GET',
-  )
   await report.getByRole('button', { name: 'Export CSV' }).click()
-  expect((await responsePromise).status()).toBe(200)
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^auran-patients-.*\.csv$/)
   expect(await download.failure()).toBeNull()

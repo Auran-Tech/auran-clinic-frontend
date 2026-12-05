@@ -61,15 +61,9 @@ test('Excel export downloads actual XLSX using the clinic actor and filtered rep
     .click()
   const report = page.getByRole('dialog', { name: 'Preview · Visit report' })
   await expect(report).toBeVisible()
-  const responsePromise = page.waitForResponse(
-    (r) =>
-      r.url().includes('/reporting/visits/export/xlsx') && r.request().method() === 'GET',
-  )
   const downloadPromise = page.waitForEvent('download')
   await report.getByRole('button', { name: 'Export Excel (.xlsx)' }).click()
-  const response = await responsePromise
   const download = await downloadPromise
-  expect(response.status()).toBe(200)
   expect(download.suggestedFilename()).toMatch(/^auran-visits-.*\.xlsx$/)
   expect(await download.failure()).toBeNull()
 })

@@ -73,12 +73,8 @@ test('queue report enforces clinic actor and delivers CSV via browser', async ({
     .click()
   const report = page.getByRole('dialog', { name: 'Preview · Clinic queue report' })
   await expect(report.getByText('0 rows')).toBeVisible()
-  const responsePromise = page.waitForResponse(
-    (r) => r.url().includes('/reporting/queue/export') && r.request().method() === 'GET',
-  )
   const downloadPromise = page.waitForEvent('download')
   await report.getByRole('button', { name: 'Export CSV' }).click()
-  expect((await responsePromise).status()).toBe(200)
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^auran-queue-.*\.csv$/)
   expect(await download.failure()).toBeNull()

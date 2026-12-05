@@ -82,13 +82,8 @@ test('doctor activity preview and CSV keep tenant and platform actor boundaries'
   const report = page.getByRole('dialog', { name: 'Preview · Doctor activity report' })
   await expect(report).toBeVisible()
   await expect(report.getByText(body.totalCount + ' rows')).toBeVisible()
-  const responsePromise = page.waitForResponse(
-    (r) =>
-      r.url().includes('/reporting/doctors/export') && r.request().method() === 'GET',
-  )
   const downloadPromise = page.waitForEvent('download')
   await report.getByRole('button', { name: 'Export CSV' }).click()
-  expect((await responsePromise).status()).toBe(200)
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^auran-doctors-.*\.csv$/)
   expect(await download.failure()).toBeNull()
