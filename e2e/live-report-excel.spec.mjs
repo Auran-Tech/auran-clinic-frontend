@@ -2,7 +2,10 @@ import { test, expect } from '@playwright/test'
 
 const api = process.env.E2E_API_BASE_URL
 
-test('Excel export downloads actual XLSX using the clinic actor and filtered report', async ({ page, request }) => {
+test('Excel export downloads actual XLSX using the clinic actor and filtered report', async ({
+  page,
+  request,
+}) => {
   test.skip(!api, 'Requires real API and disposable SQL')
   const email = process.env.PlatformBootstrap__Email
   const password = process.env.PlatformBootstrap__Password
@@ -51,13 +54,19 @@ test('Excel export downloads actual XLSX using the clinic actor and filtered rep
   await page.getByRole('button', { name: 'Enter clinic' }).click()
   await expect(page).toHaveURL(/\/patients$/)
   await page.goto('/reports')
-  await expect(page.getByRole('heading', { name: 'Dashboard & reports' })).toBeVisible()
-  await page.getByLabel('From date').fill('2026-10-01')
-  await page.getByLabel('To date').fill('2026-10-31')
-  const responsePromise = page.waitForResponse(r =>
-    r.url().includes('/reporting/visits/export/xlsx') && r.request().method() === 'GET')
+  await page.locator('.reports-list-item').filter({ hasText: 'Visit report' }).click()
+  await page
+    .getByRole('dialog', { name: 'Filters · Visit report' })
+    .getByRole('button', { name: 'Export' })
+    .click()
+  const report = page.getByRole('dialog', { name: 'Preview · Visit report' })
+  await expect(report).toBeVisible()
+  const responsePromise = page.waitForResponse(
+    (r) =>
+      r.url().includes('/reporting/visits/export/xlsx') && r.request().method() === 'GET',
+  )
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export Excel (.xlsx)' }).click()
+  await report.getByRole('button', { name: 'Export Excel (.xlsx)' }).click()
   const response = await responsePromise
   const download = await downloadPromise
   expect(response.status()).toBe(200)
