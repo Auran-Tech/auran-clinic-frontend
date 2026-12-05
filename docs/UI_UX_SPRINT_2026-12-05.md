@@ -46,6 +46,7 @@ Only the first five components' styles were changed. All frontend unit tests, bu
 | --- | --- | --- |
 | Use React code and prototype contract | Follow the prompt's Angular label | Repository and prototype explicitly identify React 19 as shipping architecture. |
 | Branch from `origin/main` in each repo | Stack on the open security-review branches | Keeps this sprint reviewable without including unmerged security PR changes. |
+| Merge the newly advanced `main` into both sprint branches | Leave the PRs behind current security fixes or force-rebase published commits | Preserves the small sprint commits and verifies them against the security baseline merged during this work. |
 | Keep light default | Force a new theme default | Existing preference logic and prototype already set light; saved dark remains useful. |
 | Fix queue UTC parsing | Change backend serialization or hide large waits | Frontend inconsistency was proven; one shared parser is the smallest correction. |
 | Retire only stale synthetic queue records | Auto-close every prior-day clinic visit | Real clinic state may be valid and must not be changed by presentation work. |
@@ -74,6 +75,8 @@ Secondary text contrast is about 6.1:1 on white and 5.6:1 on the soft surface; w
 ## Scenario results and limits
 
 **Passed:** frontend build; Vitest suite (151 tests after the final wait case); four Node seed tests including two consecutive mock runs; lint with the existing AuthContext warning; formatting; backend build; SQL `PARSEONLY`. Browser mock checks showed a single Patients title, 20-row control, Arabic 390 px layout without page overflow, queue board height 529 px on mobile and 740 px on ultrawide, independent lane scrolling with 102 cards, Dashboard counts and populated chart, Patient Profile and Clinical Workspace context, empty Patients message, and HTTP 500 retry alert. A 768 px top-bar overflow was found and corrected, then rechecked without overflow. The login connection-retry state was observed before the health endpoint was mocked.
+
+After both security PRs merged into `main`, each sprint branch merged its current `main` and the frontend build, 151 tests, four Node tests, lint, and formatting, plus backend build, were rerun successfully. The backend unit suite still reported the same two baseline failures.
 
 **Not fully verified:** SQL seed execution/idempotency on a disposable SQL database; authenticated real API flows; actual 401/403, timeout, partial-data, reconnect, failed queue move, and double-click browser flows; all pagination boundaries, page-size changes, special-character search, all sort choices, all roles, all RTL pages, every viewport, and WCAG AA across every hard-coded color. The queue uses 30-second polling, not a push transport. The browser mock produced console errors from deliberately unmocked ancillary endpoints, so its screenshots are layout evidence, not a clean end-to-end run. Backend full unit suite remains 149 passed / 2 failed, exactly as at baseline: Windows symlink privilege and open-file deletion in `LocalFileStorageServiceTests`.
 
