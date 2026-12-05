@@ -2,24 +2,35 @@ import { test, expect } from '@playwright/test'
 
 const api = process.env.E2E_API_BASE_URL
 
-test('queue report enforces clinic actor and delivers CSV via browser', async ({ page, request }) => {
+test('queue report enforces clinic actor and delivers CSV via browser', async ({
+  page,
+  request,
+}) => {
   test.skip(!api, 'Requires disposable SQL + hosted .NET API')
   const email = process.env.PlatformBootstrap__Email
   const password = process.env.PlatformBootstrap__Password
   if (!email || !password) throw new Error('Missing CI platform fixture')
 
-  const platformLogin = await request.post(api + '/platform/auth/login', { data: { email, password } })
+  const platformLogin = await request.post(api + '/platform/auth/login', {
+    data: { email, password },
+  })
   expect(platformLogin.status()).toBe(200)
   const platformToken = (await platformLogin.json()).data.accessToken
   const unique = Date.now().toString(36)
-  const admin = { fullName: 'Queue Report Admin', email: 'queuereport-' + unique + '@example.invalid', password }
+  const admin = {
+    fullName: 'Queue Report Admin',
+    email: 'queuereport-' + unique + '@example.invalid',
+    password,
+  }
   const provision = await request.post(api + '/platform/clinics', {
     headers: { Authorization: 'Bearer ' + platformToken },
     data: { name: 'Queue Report CI ' + unique, codePrefix: 'QR', admin },
   })
   expect(provision.status()).toBe(201)
 
-  const login = await request.post(api + '/auth/login', { data: { email: admin.email, password } })
+  const login = await request.post(api + '/auth/login', {
+    data: { email: admin.email, password },
+  })
   expect(login.status()).toBe(200)
   const clinicToken = (await login.json()).data.accessToken
   const clinicHeaders = { Authorization: 'Bearer ' + clinicToken }
@@ -39,7 +50,9 @@ test('queue report enforces clinic actor and delivers CSV via browser', async ({
   expect(preview.status()).toBe(200)
   const json = await preview.json()
   expect(json.data.totalCount).toBe(0)
-  const csv = await request.get(api + '/reporting/queue/export', { headers: clinicHeaders })
+  const csv = await request.get(api + '/reporting/queue/export', {
+    headers: clinicHeaders,
+  })
   expect(csv.status()).toBe(200)
   expect(csv.headers()['content-type']).toContain('text/csv')
   expect(await csv.text()).toContain('WorkflowStatus')
@@ -50,12 +63,18 @@ test('queue report enforces clinic actor and delivers CSV via browser', async ({
   await page.getByRole('button', { name: 'Enter clinic' }).click()
   await expect(page).toHaveURL(/\/patients$/)
   await page.goto('/reports')
-  await expect(page.getByRole('heading', { name: 'Clinic queue report' })).toBeVisible()
-  await expect(page.getByText('0 queue entries')).toBeVisible()
-  const responsePromise = page.waitForResponse(r => r.url().includes('/reporting/queue/export') && r.request().method() === 'GET')
+  await page
+    .locator('.reports-list-item')
+    .filter({ hasText: 'Clinic queue report' })
+    .click()
+  await page
+    .getByRole('dialog', { name: 'Filters · Clinic queue report' })
+    .getByRole('button', { name: 'Export' })
+    .click()
+  const report = page.getByRole('dialog', { name: 'Preview · Clinic queue report' })
+  await expect(report.getByText('0 rows')).toBeVisible()
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export queue CSV' }).click()
-  expect((await responsePromise).status()).toBe(200)
+  await report.getByRole('button', { name: 'Export CSV' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^auran-queue-.*\.csv$/)
   expect(await download.failure()).toBeNull()

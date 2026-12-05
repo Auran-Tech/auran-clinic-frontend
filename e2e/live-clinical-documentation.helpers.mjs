@@ -54,7 +54,8 @@ export async function verifyClinicalDocumentation(page, request, api, token, vis
   const completing = page.waitForResponse((response) =>
     matchesApiResponse(response, '/follow-ups/complete', 'PUT'),
   )
-  await followUpRow.getByRole('button', { name: 'Complete' }).click()
+  await followUpRow.getByRole('button', { name: /^Actions:/ }).click()
+  await page.getByRole('menuitem', { name: 'Complete' }).click()
   expect((await completing).status()).toBe(200)
   await page.getByRole('button', { name: 'Completed' }).click()
   await expect(
