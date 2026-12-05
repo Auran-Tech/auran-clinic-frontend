@@ -30,6 +30,7 @@ import { PageHeader } from '../../components/shared/layout/PageHeader'
 import { stageLabel } from './stageLabel'
 import type { QueueEntry } from './types'
 import type { QueueTransitionOption } from './types'
+import { waitingMinutes as elapsedWaitingMinutes } from './waitTime'
 import { QUEUE_SORT_CHOICE, QUEUE_SORT_QUERY, type QueueSortChoice } from './listOptions'
 import { useMoveQueueEntry } from './useMoveQueueEntry'
 
@@ -58,11 +59,7 @@ interface DraggingEntry {
 }
 
 function waitingMinutes(entry: QueueEntry) {
-  const arrival = new Date(entry.entryAtUtc).getTime()
-  const departure = entry.exitAtUtc ? new Date(entry.exitAtUtc).getTime() : Date.now()
-  return Number.isFinite(arrival)
-    ? Math.max(0, Math.floor((departure - arrival) / 60_000))
-    : 0
+  return elapsedWaitingMinutes(entry.entryAtUtc, entry.exitAtUtc)
 }
 
 interface QueueEntryProps {

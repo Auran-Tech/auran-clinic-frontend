@@ -32,6 +32,25 @@ describe('dashboard queue data', () => {
     expect(averageTimeInFlow([entry()], Date.parse('2026-10-24T10:20:00Z'))).toBe(20)
   })
 
+  it('excludes completed entries from the active average', () => {
+    const now = Date.parse('2026-10-24T10:20:00Z')
+    expect(averageTimeInFlow([
+      entry(),
+      entry({ queueEntryId: 'done', entryAtUtc: '2026-10-20T10:00:00Z', exitAtUtc: '2026-10-20T10:30:00Z' }),
+    ], now)).toBe(20)
+  })
+
+  it('clamps future timestamps and handles missing or invalid timestamps', () => {
+    const now = Date.parse('2026-10-24T10:00:00Z')
+    expect(averageTimeInFlow([entry({ entryAtUtc: '2026-10-24T10:05:00Z' })], now)).toBe(0)
+    expect(averageTimeInFlow([entry({ entryAtUtc: '' })], now)).toBeNull()
+  })
+
+  it('uses offsets and UTC across midnight', () => {
+    const now = Date.parse('2026-10-24T00:05:00Z')
+    expect(averageTimeInFlow([entry({ entryAtUtc: '2026-10-24T01:45:00+02:00' })], now)).toBe(20)
+  })
+
   it('groups real queue stages and doctor assignments', () => {
     const entries = [
       entry(),

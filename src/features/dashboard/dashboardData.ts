@@ -1,4 +1,6 @@
 import type { QueueEntry } from '../queue/types'
+import { parseUtcTimestamp } from '../queue/waitTime'
+export { parseUtcTimestamp } from '../queue/waitTime'
 
 export interface QueueStage {
   id: string
@@ -13,17 +15,12 @@ export interface DoctorLoad {
   count: number
 }
 
-export function parseUtcTimestamp(value: string): number | null {
-  const normalized = /(?:Z|[+-]\d\d:\d\d)$/i.test(value) ? value : `${value}Z`
-  const timestamp = Date.parse(normalized)
-  return Number.isFinite(timestamp) ? timestamp : null
-}
-
 export function averageTimeInFlow(
   entries: QueueEntry[],
   now = Date.now(),
 ): number | null {
   const elapsed = entries
+    .filter((entry) => !entry.exitAtUtc)
     .map((entry) => parseUtcTimestamp(entry.entryAtUtc))
     .filter((timestamp): timestamp is number => timestamp !== null)
     .map((timestamp) => Math.max(0, now - timestamp))
