@@ -11,20 +11,20 @@
 
 .auran-data-table th,
 .auran-data-table td {
-  padding: 10px;
+  padding: 11px 12px;
   border-bottom: 1px solid var(--auran-border);
   text-align: start;
 }
 
 .auran-data-table th {
   color: var(--auran-muted);
-  font-size: 0.73rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
 .auran-data-table td {
   color: var(--auran-text);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .auran-data-table th button {
@@ -58,7 +58,7 @@
   margin-top: 12px;
   padding: 0 16px 14px;
   color: var(--auran-muted);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
 }
 
 .auran-table-pagination label {

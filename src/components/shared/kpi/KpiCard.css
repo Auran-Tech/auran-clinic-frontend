@@ -1,5 +1,5 @@
 .auran-kpi-card {
-  --auran-kpi-accent: #4c8dff;
+  --auran-kpi-accent: var(--auran-primary);
 
   position: relative;
   display: grid;
@@ -10,7 +10,7 @@
   overflow: hidden;
   padding: 12px 14px;
   border: 1px solid var(--auran-border);
-  border-radius: 17px;
+  border-radius: var(--auran-radius-panel);
   color: var(--auran-text);
   background: var(--auran-surface);
   text-decoration: none;
@@ -80,7 +80,7 @@ html[data-theme='light'] .auran-kpi-card:is(a) {
 .auran-kpi-heading small,
 .auran-kpi-detail {
   color: var(--auran-muted);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   line-height: 1.35;
 }
 

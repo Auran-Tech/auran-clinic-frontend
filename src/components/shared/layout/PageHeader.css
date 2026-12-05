@@ -4,7 +4,7 @@
   gap: 14px;
   padding: 14px;
   border: 1px solid var(--auran-border);
-  border-radius: 24px;
+  border-radius: var(--auran-radius-panel);
   background: var(--auran-page-panel);
 }
 
@@ -14,7 +14,7 @@
   min-width: 0;
   padding: 14px 18px;
   border: 1px solid var(--auran-border);
-  border-radius: 19px;
+  border-radius: var(--auran-radius-panel);
   color: var(--auran-text);
   background: var(--auran-surface);
 }
@@ -23,10 +23,10 @@
   width: fit-content;
   padding: 5px 9px;
   border: 1px solid var(--auran-border);
-  border-radius: 999px;
+  border-radius: 6px;
   color: var(--auran-muted);
   background: var(--auran-surface-soft);
-  font-size: 0.73rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
@@ -43,13 +43,13 @@
 
 .auran-page-heading-row h1 {
   margin: 0 0 5px;
-  font-size: clamp(1.3rem, 1.5vw, 1.6rem);
+  font-size: clamp(1.42rem, 1.8vw, 1.7rem);
 }
 
 .auran-page-heading-row p {
   margin: 0;
   color: var(--auran-muted);
-  font-size: 0.81rem;
+  font-size: 0.875rem;
 }
 
 .auran-page-actions {
