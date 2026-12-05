@@ -6,6 +6,13 @@
   border-radius: 24px;
 }
 
+.page-shell.auran-workspace-page.patients-page {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .patients-header,
 .patients-card {
   border: 1px solid var(--auran-border);
@@ -85,8 +92,21 @@
 .patients-filter-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-inline-start: auto;
+}
+
+.patients-inline-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: min(100%, 340px);
+}
+
+.patients-inline-search .p-inputtext {
+  min-width: 0;
+  flex: 1;
 }
 
 .patients-filter-button span {
@@ -185,8 +205,9 @@
   padding: 4px 9px;
   border: 1px solid var(--auran-border);
   border-radius: 999px;
-  color: #41d5bb;
-  font-size: 0.72rem;
+  color: var(--auran-muted);
+  background: var(--auran-surface-soft);
+  font-size: 0.78rem;
 }
 
 .patients-row-actions {

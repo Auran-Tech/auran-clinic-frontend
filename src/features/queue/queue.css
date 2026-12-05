@@ -6,6 +6,13 @@
   border-radius: 24px;
 }
 
+.page-shell.auran-workspace-page.queue-page {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .queue-header,
 .queue-toolbar,
 .queue-lane,
@@ -184,17 +191,23 @@
 .queue-board {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(205px, 1fr);
-  align-items: start;
+  grid-auto-columns: minmax(245px, 1fr);
+  align-items: stretch;
   gap: 10px;
+  height: clamp(410px, calc(100dvh - 315px), 740px);
+  min-height: 0;
   overflow-x: auto;
   padding-bottom: 3px;
 }
 
 .queue-lane {
-  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   padding: 12px;
-  border-radius: 18px;
+  border-radius: var(--auran-radius-panel);
 }
 
 .queue-lane.can-drop {
@@ -255,13 +268,19 @@
 
 .queue-lane-cards {
   display: grid;
+  align-content: start;
+  flex: 1;
   gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding-top: 10px;
+  padding-inline-end: 3px;
 }
 
 .queue-board-card {
   min-width: 0;
-  padding: 10px;
+  padding: 12px;
   border: 1px solid var(--auran-border);
   border-inline-start: 3px solid var(--queue-stage-color);
   border-radius: 11px;
@@ -281,7 +300,7 @@
   display: block;
   overflow: hidden;
   color: var(--auran-text);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
   text-overflow: ellipsis;
@@ -313,12 +332,24 @@
 }
 
 .queue-card-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 7px;
+  display: grid;
+  gap: 5px;
   margin: 9px 0;
   color: var(--auran-muted);
-  font-size: 0.67rem;
+  font-size: 0.78rem;
+}
+
+.queue-card-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--auran-text);
+  font-weight: 700;
+}
+
+.queue-card-status {
+  color: var(--auran-primary);
+  font-weight: 600;
 }
 
 .queue-card-meta span {
@@ -407,7 +438,7 @@ html[data-theme='light'] .queue-view-switch button.active {
 
 @media (max-width: 600px) {
   .queue-summary {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .queue-heading-row {
@@ -421,5 +452,11 @@ html[data-theme='light'] .queue-view-switch button.active {
 
   .queue-board {
     grid-auto-columns: minmax(240px, 80vw);
+  }
+}
+
+@media (max-width: 350px) {
+  .queue-summary {
+    grid-template-columns: 1fr;
   }
 }

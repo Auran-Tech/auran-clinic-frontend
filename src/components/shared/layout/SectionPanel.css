@@ -2,7 +2,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--auran-border);
-  border-radius: 19px;
+  border-radius: var(--auran-radius-panel);
   color: var(--auran-text);
   background: var(--auran-surface);
 }
@@ -19,13 +19,13 @@
 
 .auran-section-heading h2 {
   margin: 0 0 3px;
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 .auran-section-heading p {
   margin: 0;
   color: var(--auran-muted);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .auran-section-actions {

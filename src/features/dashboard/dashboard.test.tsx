@@ -74,12 +74,12 @@ describe('DashboardPage permissions', () => {
     mocks.permissions.add('Reports_View')
     mocks.permissions.add('Visit_View')
     renderPage()
-    expect(await screen.findByText('Visit completion')).toBeTruthy()
+    expect(await screen.findByText('Visits today')).toBeTruthy()
     expect(screen.getByText('Visit trend')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Open visits' }).getAttribute('href')).toBe(
       '/visits',
     )
-    expect(screen.queryByText('Time in flow')).toBeNull()
+    expect(screen.queryByRole('link', { name: /Active queue/ })).toBeNull()
     expect(screen.queryByText('Follow-ups today')).toBeNull()
     expect(mocks.getActiveQueue).not.toHaveBeenCalled()
     expect(
@@ -104,7 +104,8 @@ describe('DashboardPage permissions', () => {
     })
 
     renderPage()
-    const card = await screen.findByRole('link', { name: /Visit completion/ })
+    const card = await screen.findByRole('link', { name: /Visits today/ })
+    expect(card.textContent).toContain('4')
     expect(card.textContent).toContain('50%')
     expect(card.textContent).toContain('of 4 visits started today')
     expect(card.textContent).not.toContain('125%')
@@ -146,8 +147,8 @@ describe('DashboardPage permissions', () => {
     mocks.permissions.add('Reports_View')
     mocks.permissions.add('Queue_View')
     renderPage()
-    expect(await screen.findByText('Time in flow')).toBeTruthy()
-    expect(screen.queryByText('Visit completion')).toBeNull()
+    expect(await screen.findByRole('link', { name: /Active queue/ })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /Visits today/ })).toBeNull()
     expect(screen.getByText('Queue distribution')).toBeTruthy()
   })
 

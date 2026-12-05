@@ -14,8 +14,8 @@
   min-height: 0;
   padding: 16px 12px;
   overflow: hidden;
-  background: #091523;
-  border-inline-end: 1px solid #1b2a3d;
+  background: var(--auran-sidebar);
+  border-inline-end: 1px solid var(--auran-border);
 }
 
 .sidebar-brand {
@@ -27,7 +27,7 @@
   padding: 7px 8px 14px;
   color: var(--auran-text);
   text-decoration: none;
-  border-bottom: 1px solid #1b2a3d;
+  border-bottom: 1px solid var(--auran-border);
 }
 
 .sidebar-brand-link {
@@ -53,7 +53,7 @@
   font-size: 1.1rem;
   font-weight: 800;
   border-radius: 12px;
-  background: linear-gradient(135deg, #438bff, #6757dd);
+  background: linear-gradient(135deg, var(--auran-button-primary), #278b91);
 }
 
 .sidebar-brand-text {
@@ -107,7 +107,7 @@
   margin: 2px 0;
   padding: 4px 8px;
   color: #8190a8;
-  font-size: 0.76rem;
+  font-size: 0.83rem;
   font-weight: 600;
   text-decoration: none;
   border-radius: 10px;
@@ -220,8 +220,8 @@
   gap: 18px;
   height: 68px;
   padding: 0 18px;
-  background: #0b1726;
-  border-bottom: 1px solid #1b2a3d;
+  background: var(--auran-sidebar);
+  border-bottom: 1px solid var(--auran-border);
   backdrop-filter: blur(16px);
 }
 
@@ -604,18 +604,18 @@ html[dir='rtl'] .topbar-theme-row[aria-checked='true'] .topbar-theme-track::befo
 }
 
 html[data-theme='light'] .clinic-sidebar {
-  background: #f8fafc;
-  border-color: #e8edf4;
+  background: var(--auran-sidebar);
+  border-color: var(--auran-border);
 }
 
 html[data-theme='light'] .sidebar-brand {
-  border-color: #e8edf4;
+  border-color: var(--auran-border);
 }
 
 html[data-theme='light'] .clinic-nav-heading,
 html[data-theme='light'] .clinic-nav-link,
 html[data-theme='light'] .clinic-nav-icon {
-  color: #64748b;
+  color: var(--auran-muted);
 }
 
 html[data-theme='light'] .clinic-nav-link:hover {
@@ -625,12 +625,12 @@ html[data-theme='light'] .clinic-nav-link:hover {
 
 html[data-theme='light'] .clinic-nav-link.active,
 html[data-theme='light'] .clinic-nav-link.active .clinic-nav-icon {
-  color: #2563eb;
+  color: var(--auran-primary);
 }
 
 html[data-theme='light'] .clinic-topbar {
-  background: #fffffff7;
-  border-color: #e8ecf2;
+  background: var(--auran-sidebar);
+  border-color: var(--auran-border);
 }
 
 html[data-theme='light'] .topbar-search,
@@ -679,9 +679,9 @@ html[data-theme='light'] .topbar-theme-row[aria-checked='true'] .topbar-theme-tr
 
 @media (max-width: 1000px) {
   .clinic-topbar {
-    grid-template-columns: 48px minmax(220px, 1fr) max-content;
-    gap: 12px;
-    padding: 0 12px;
+    grid-template-columns: 48px minmax(160px, 1fr) max-content;
+    gap: 8px;
+    padding: 0 8px;
   }
 
   .topbar-location summary {

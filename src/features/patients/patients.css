@@ -12,6 +12,8 @@
 
 .patient-profile-header {
   margin-top: 8px;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--auran-primary);
 }
 
 .patient-profile-tabs {
@@ -51,7 +53,7 @@
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: 16px;
 }
 
 .profile-grid > div,
@@ -61,17 +63,17 @@
 }
 
 .profile-label {
-  color: #68727d;
-  font-size: 0.78rem;
+  color: var(--auran-muted);
+  font-size: 0.82rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .profile-notes {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid #edf0f2;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--auran-border);
 }
 
 .profile-notes p {
