@@ -1,4 +1,5 @@
 .clinical-session-meta {
   margin-bottom: 12px;
+  padding-inline-start: 14px;
   border-inline-start: 3px solid var(--auran-primary);
 }

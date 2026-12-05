@@ -6,6 +6,13 @@
   border-radius: 22px;
 }
 
+.page-shell.auran-workspace-page.dashboard-page {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .dashboard-header,
 .dashboard-card {
   border: 1px solid var(--auran-border);
@@ -622,7 +629,7 @@
 
 @media (max-width: 620px) {
   .dashboard-metrics {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .dashboard-title-row {
@@ -641,6 +648,12 @@
   }
 
   .dashboard-quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 350px) {
+  .dashboard-metrics {
     grid-template-columns: 1fr;
   }
 }

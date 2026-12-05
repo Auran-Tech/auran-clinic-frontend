@@ -679,9 +679,9 @@ html[data-theme='light'] .topbar-theme-row[aria-checked='true'] .topbar-theme-tr
 
 @media (max-width: 1000px) {
   .clinic-topbar {
-    grid-template-columns: 48px minmax(220px, 1fr) max-content;
-    gap: 12px;
-    padding: 0 12px;
+    grid-template-columns: 48px minmax(160px, 1fr) max-content;
+    gap: 8px;
+    padding: 0 8px;
   }
 
   .topbar-location summary {

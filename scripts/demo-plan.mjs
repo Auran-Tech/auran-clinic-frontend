@@ -1,5 +1,8 @@
 export function clinicDate(timestamp, timeZone = 'Africa/Cairo') {
-  const value = new Date(timestamp)
+  const normalized = typeof timestamp === 'string' && timestamp && !/(?:Z|[+-]\d\d:\d\d)$/i.test(timestamp)
+    ? `${timestamp}Z`
+    : timestamp
+  const value = new Date(normalized)
   if (!Number.isFinite(value.getTime())) return null
   return new Intl.DateTimeFormat('sv-SE', {
     timeZone,

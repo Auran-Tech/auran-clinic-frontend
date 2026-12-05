@@ -5,6 +5,7 @@ import { clinicDate, shouldStartVisit, staleDemoEntries, exitPath } from './demo
 test('one visit per clinic day even across UTC midnight and repeat runs', () => {
   const day = '2026-10-25'
   assert.equal(clinicDate('2026-10-24T22:30:00Z'), day)
+  assert.equal(clinicDate('2026-10-24T22:30:00'), day)
   assert.equal(shouldStartVisit([], day), true)
   const afterFirstRun = [{ entryAtUtc: '2026-10-24T22:30:00Z' }]
   assert.equal(shouldStartVisit(afterFirstRun, day), false)

@@ -68,7 +68,7 @@
 }
 
 .auran-table-page-size.p-dropdown {
-  width: 74px;
+  width: 96px;
 }
 
 .auran-table-page-buttons {
@@ -98,10 +98,6 @@
 .auran-table-page-buttons button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-html[dir='ltr'] .auran-table-page-buttons svg {
-  transform: scaleX(-1);
 }
 
 @media (max-width: 600px) {
