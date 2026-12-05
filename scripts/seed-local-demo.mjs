@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { clinicDate, shouldStartVisit, staleDemoEntries, exitPath } from './demo-plan.mjs'
 
 const apiBase = process.env.AURAN_DEMO_API_BASE ?? 'http://127.0.0.1:5085/api'
 const email = process.env.AURAN_DEMO_EMAIL
@@ -93,6 +94,10 @@ const seedPatients = [
   ['Demo Patient 34 - Records', '01000001034', 'Male'],
   ['Demo Patient 35 - Screening', '01000001035', 'Female'],
   ['Demo Patient 36 - Recheck', '01000001036', 'Male'],
+  ['Demo - ليلى أحمد منصور', '01000001037', 'Female'],
+  ['Demo - محمد يوسف علي', '01000001038', 'Male'],
+  ['Demo - Olivia Hassan', '01000001039', 'Female'],
+  ['Demo - Alexandria Mariam Nabil Farouk Ibrahim Soliman (long-name layout case)', '01000001040', 'Female'],
 ]
 
 const users = await call('/users')
@@ -215,13 +220,30 @@ for (const [name, phone, gender] of seedPatients) {
 }
 
 if (canSeedVisits) {
+  const localDate = (await call('/reporting/dashboard')).localDate
+  const demoPatientIds = new Set(patients.map((patient) => patient.id))
+  const oldQueue = await call('/queue')
+  for (const entry of staleDemoEntries(oldQueue, demoPatientIds, localDate)) {
+    const path = exitPath(entry.workflowStatusId, exited.id, workflow.transitions)
+    if (!path) {
+      throw new Error(`Cannot retire stale synthetic queue entry ${entry.queueEntryId}; no configured exit path.`)
+    }
+    for (const toWorkflowStatusId of path) {
+      await call('/queue/move', {
+        method: 'PUT',
+        data: { queueEntryId: entry.queueEntryId, toWorkflowStatusId },
+      })
+      summary.queueMoves += 1
+    }
+  }
   const visits = []
-  for (const [index, patient] of patients.slice(0, 36).entries()) {
+  for (const [index, patient] of patients.entries()) {
     const history = await call(
       `/visits/history?patientId=${encodeURIComponent(patient.id)}`,
     )
-    let visit = history.visits?.data?.[0]
-    if (!visit) {
+    const historicalVisits = history.visits?.data ?? []
+    let visit = historicalVisits.find((item) => clinicDate(item.entryAtUtc) === localDate)
+    if (shouldStartVisit(historicalVisits, localDate)) {
       visit = await call('/visits/start', {
         method: 'POST',
         data: {
@@ -235,30 +257,6 @@ if (canSeedVisits) {
   }
 
   const activeQueue = await call('/queue')
-  const legacyDemoPatients = new Set([
-    'Demo Patient 01 - Welcome',
-    'Demo Patient 02 - Waiting',
-  ])
-  for (const entry of activeQueue) {
-    const normalizedEntryTime = /(?:Z|[+-]\d\d:\d\d)$/i.test(entry.entryAtUtc)
-      ? entry.entryAtUtc
-      : `${entry.entryAtUtc}Z`
-    const entryTimestamp = Date.parse(normalizedEntryTime)
-    const isOldDemoEntry =
-      legacyDemoPatients.has(entry.patientName) &&
-      Number.isFinite(entryTimestamp) &&
-      Date.now() - entryTimestamp > 24 * 60 * 60 * 1_000
-    if (isOldDemoEntry && entry.workflowStatusId === waiting.id) {
-      await call('/queue/move', {
-        method: 'PUT',
-        data: {
-          queueEntryId: entry.queueEntryId,
-          toWorkflowStatusId: exited.id,
-        },
-      })
-      summary.queueMoves += 1
-    }
-  }
   const moves = new Map([
     [2, 'EXIT'],
     [4, 'WITH_DOCTOR'],
@@ -324,7 +322,6 @@ if (canSeedVisits) {
     summary.sessions += 1
   }
 
-  const localDate = (await call('/reporting/dashboard')).localDate
   const followUps = await call('/follow-ups?bucket=All')
   const followUpPlans = [
     [2, offsetLocalDate(localDate, -1)],
