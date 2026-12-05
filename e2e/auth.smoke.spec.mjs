@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/health/ready', (route) =>
+    route.fulfill({ status: 200, body: 'Healthy' }),
+  )
+})
+
 test('anonymous patients route redirects to login', async ({ page }) => {
   await page.goto('/patients')
   await expect(page).toHaveURL(/\/login$/)

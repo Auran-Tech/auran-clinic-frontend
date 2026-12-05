@@ -78,6 +78,10 @@ export async function runClinicalJourney(page, request) {
   await expect(page).toHaveURL(/\/patients$/)
   await page.goto('/patients/' + patient.id)
   await expect(page.getByRole('heading', { name: patient.fullName })).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Patient profile sections' })
+    .getByRole('button', { name: 'Visits' })
+    .click()
   await page.locator('.checkin-form .p-dropdown').click()
   await page.getByRole('option', { name: doctor.fullName, exact: true }).click()
   const startResponse = page.waitForResponse((response) =>

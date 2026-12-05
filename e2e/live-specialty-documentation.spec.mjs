@@ -3,7 +3,10 @@ import { authenticatedHeaders, createDoctor } from './live-clinical-flow.helpers
 
 const api = process.env.E2E_API_BASE_URL
 
-test('real clinic can configure and assign a specialty documentation policy', async ({ page, request }) => {
+test('real clinic can configure and assign a specialty documentation policy', async ({
+  page,
+  request,
+}) => {
   test.skip(!api, 'Requires hosted API and disposable SQL Server')
   const email = process.env.PlatformBootstrap__Email
   const password = process.env.PlatformBootstrap__Password
@@ -32,7 +35,11 @@ test('real clinic can configure and assign a specialty documentation policy', as
   expect(login.status()).toBe(200)
   const clinicToken = (await login.json()).data.accessToken
   const doctorId = await createDoctor(
-    request, api, clinicToken, 'policy-doctor-' + id + '@example.invalid', password,
+    request,
+    api,
+    clinicToken,
+    'policy-doctor-' + id + '@example.invalid',
+    password,
   )
 
   await page.goto('/login')
@@ -41,23 +48,40 @@ test('real clinic can configure and assign a specialty documentation policy', as
   await page.getByRole('button', { name: 'Enter clinic' }).click()
   await expect(page).toHaveURL(/\/patients$/)
   await page.goto('/settings')
-  await expect(page.getByRole('heading', { name: 'Specialty documentation requirements' }))
-    .toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Settings' })
+    .getByRole('button', { name: 'Documentation' })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: 'Specialty documentation requirements' }),
+  ).toBeVisible()
   await page.getByLabel('Specialty code').fill('GENERAL')
   await page.getByLabel('Chief complaint required').check()
   await page.getByLabel('Diagnosis required').check()
 
-  const policyResponse = page.waitForResponse(response =>
-    response.url() === api + '/documentation-policies' &&
-    response.request().method() === 'PUT')
+  const policyResponse = page.waitForResponse(
+    (response) =>
+      response.url() === api + '/documentation-policies' &&
+      response.request().method() === 'PUT',
+  )
   await page.getByRole('button', { name: 'Save specialty requirements' }).click()
   expect((await policyResponse).status()).toBe(200)
   await expect(page.getByText('Specialty rules saved and audited.')).toBeVisible()
 
-  await page.getByLabel('Assign specialty to doctor').selectOption(doctorId)
-  const assignmentResponse = page.waitForResponse(response =>
-    response.url() === api + '/documentation-policies/doctors' &&
-    response.request().method() === 'PUT')
+  await page
+    .locator('label')
+    .filter({ hasText: 'Assign specialty to doctor' })
+    .locator('.p-dropdown')
+    .click()
+  await page
+    .locator('.p-dropdown-panel')
+    .getByRole('option', { name: 'Integration Doctor' })
+    .click()
+  const assignmentResponse = page.waitForResponse(
+    (response) =>
+      response.url() === api + '/documentation-policies/doctors' &&
+      response.request().method() === 'PUT',
+  )
   await page.getByRole('button', { name: 'Assign to doctor' }).click()
   expect((await assignmentResponse).status()).toBe(200)
   await expect(page.getByText('Doctor specialty saved.')).toBeVisible()
@@ -68,6 +92,7 @@ test('real clinic can configure and assign a specialty documentation policy', as
   )
   expect(readback.status()).toBe(200)
   expect((await readback.json()).data.requiredFields.sort()).toEqual([
-    'ChiefComplaint', 'Diagnosis',
+    'ChiefComplaint',
+    'Diagnosis',
   ])
 })

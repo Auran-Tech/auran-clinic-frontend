@@ -5,9 +5,14 @@ const platformEmail = process.env.PlatformBootstrap__Email
 const platformPassword = process.env.PlatformBootstrap__Password
 
 // Provision disposable accounts through the configured Platform test account.
-test('real clinic authentication and patient registration persist in SQL Server', async ({ page, request }) => {
-  test.skip(!backend || !platformEmail || !platformPassword,
-    'Requires hosted API, Platform credentials, and disposable SQL Server')
+test('real clinic authentication and patient registration persist in SQL Server', async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    !backend || !platformEmail || !platformPassword,
+    'Requires hosted API, Platform credentials, and disposable SQL Server',
+  )
 
   const platformLogin = await request.post(`${backend}/platform/auth/login`, {
     data: { email: platformEmail, password: platformPassword },
@@ -40,7 +45,7 @@ test('real clinic authentication and patient registration persist in SQL Server'
   await page.getByLabel('Password').fill(clinicAdmin.password)
   await page.getByRole('button', { name: 'Enter clinic' }).click()
   await expect(page).toHaveURL(/\/patients$/)
-  await expect(page.getByRole('heading', { name: 'Patients' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Patients', level: 1 })).toBeVisible()
 
   const patientName = `Browser Integration Patient ${id}`
   const phone = `012${String(Date.now()).slice(-8)}`
@@ -48,9 +53,9 @@ test('real clinic authentication and patient registration persist in SQL Server'
   await page.getByLabel('Full name').fill(patientName)
   await page.getByLabel('Phone').fill(phone)
 
-  const saveResponse = page.waitForResponse(response =>
-    response.url() === `${backend}/patients` &&
-    response.request().method() === 'POST',
+  const saveResponse = page.waitForResponse(
+    (response) =>
+      response.url() === `${backend}/patients` && response.request().method() === 'POST',
   )
   await page.getByRole('dialog').getByRole('button', { name: 'Register patient' }).click()
   const created = await saveResponse
@@ -68,9 +73,12 @@ test('real clinic authentication and patient registration persist in SQL Server'
   })
   expect(clinicSession.status(), await clinicSession.text()).toBe(200)
   const accessToken = (await clinicSession.json()).data.accessToken
-  const persisted = await request.get(`${backend}/patients/detail?patientId=${patient.id}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
+  const persisted = await request.get(
+    `${backend}/patients/detail?patientId=${patient.id}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  )
   expect(persisted.status(), await persisted.text()).toBe(200)
   expect((await persisted.json()).data.fullName).toBe(patientName)
 
@@ -98,19 +106,28 @@ test('real clinic authentication and patient registration persist in SQL Server'
   expect(secondLogin.status(), await secondLogin.text()).toBe(200)
   const secondToken = (await secondLogin.json()).data.accessToken
 
-  const crossClinicRead = await request.get(`${backend}/patients/detail?patientId=${patient.id}`, {
-    headers: { Authorization: `Bearer ${secondToken}` },
-  })
+  const crossClinicRead = await request.get(
+    `${backend}/patients/detail?patientId=${patient.id}`,
+    {
+      headers: { Authorization: `Bearer ${secondToken}` },
+    },
+  )
   expect(crossClinicRead.status()).toBe(404)
-  const secondList = await request.get(`${backend}/patients?search=${encodeURIComponent(patientName)}`, {
-    headers: { Authorization: `Bearer ${secondToken}` },
-  })
+  const secondList = await request.get(
+    `${backend}/patients?search=${encodeURIComponent(patientName)}`,
+    {
+      headers: { Authorization: `Bearer ${secondToken}` },
+    },
+  )
   expect(secondList.status(), await secondList.text()).toBe(200)
   expect((await secondList.json()).data.data).toHaveLength(0)
 
   // The first clinic still has access to its own patient.
-  const ownAfterIsolationCheck = await request.get(`${backend}/patients/detail?patientId=${patient.id}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
+  const ownAfterIsolationCheck = await request.get(
+    `${backend}/patients/detail?patientId=${patient.id}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  )
   expect(ownAfterIsolationCheck.status()).toBe(200)
 })
