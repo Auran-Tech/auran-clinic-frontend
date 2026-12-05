@@ -70,7 +70,7 @@ interface QueueEntryProps {
 }
 
 function QueueCard({ entry, waitLabel, onDragStart, onDragEnd }: QueueEntryProps) {
-  const { t } = useTranslation('queue')
+  const { t, i18n } = useTranslation('queue')
 
   return (
     <article
@@ -86,7 +86,18 @@ function QueueCard({ entry, waitLabel, onDragStart, onDragEnd }: QueueEntryProps
         {entry.patientNumber}
       </small>
       <div className="queue-card-meta">
-        <span>{t('waitLabel', { value: waitLabel(entry) })}</span>
+        <span className="queue-card-wait">
+          <Clock3 size={14} aria-hidden="true" />
+          {t('waitLabel', { value: waitLabel(entry) })}
+        </span>
+        <span className="queue-card-status">
+          {stageLabel(
+            entry.workflowStatusCode,
+            entry.workflowStatusName,
+            i18n.language,
+            t,
+          )}
+        </span>
         <span title={entry.doctorName ?? t('unassigned')}>
           {entry.doctorName ?? t('unassigned')}
         </span>
@@ -308,7 +319,7 @@ export function QueuePage() {
   }
 
   function beginDrag(event: DragEvent<HTMLElement>, entry: QueueEntry) {
-    if (!canMove) return
+    if (!canMove || moveMutation.isPending) return
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData('text/plain', entry.queueEntryId)
     setDragError('')
@@ -335,6 +346,7 @@ export function QueuePage() {
   }
 
   async function dropOnStage(event: DragEvent<HTMLElement>, targetStageId: string) {
+    if (moveMutation.isPending) return
     event.preventDefault()
     setDragOverStageId('')
     const entryId = event.dataTransfer.getData('text/plain') || dragging?.entryId

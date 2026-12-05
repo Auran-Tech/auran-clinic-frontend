@@ -12,17 +12,24 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 27px;
+  min-height: 34px;
   padding: 5px 8px;
   border: 1px solid var(--auran-border);
   border-radius: 8px;
   color: var(--auran-text);
   background: transparent;
   cursor: pointer;
-  font-size: 0.69rem;
+  font-size: 0.78rem;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.queue-action-toggle {
+  border-color: var(--auran-primary);
+  color: var(--auran-primary);
+  background: color-mix(in srgb, var(--auran-primary) 9%, var(--auran-surface));
+  font-weight: 700;
 }
 
 .queue-action-toggle:hover,
