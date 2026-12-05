@@ -34,21 +34,47 @@ describe('dashboard queue data', () => {
 
   it('excludes completed entries from the active average', () => {
     const now = Date.parse('2026-10-24T10:20:00Z')
-    expect(averageTimeInFlow([
-      entry(),
-      entry({ queueEntryId: 'done', entryAtUtc: '2026-10-20T10:00:00Z', exitAtUtc: '2026-10-20T10:30:00Z' }),
-    ], now)).toBe(20)
+    expect(
+      averageTimeInFlow(
+        [
+          entry(),
+          entry({
+            queueEntryId: 'done',
+            entryAtUtc: '2026-10-20T10:00:00Z',
+            exitAtUtc: '2026-10-20T10:30:00Z',
+          }),
+          entry({
+            queueEntryId: 'cancelled',
+            workflowStatusCode: 'CANCELLED',
+            entryAtUtc: '2026-10-19T10:00:00Z',
+            exitAtUtc: '2026-10-19T10:15:00Z',
+          }),
+        ],
+        now,
+      ),
+    ).toBe(20)
   })
 
   it('clamps future timestamps and handles missing or invalid timestamps', () => {
     const now = Date.parse('2026-10-24T10:00:00Z')
-    expect(averageTimeInFlow([entry({ entryAtUtc: '2026-10-24T10:05:00Z' })], now)).toBe(0)
+    expect(averageTimeInFlow([entry({ entryAtUtc: '2026-10-24T10:05:00Z' })], now)).toBe(
+      0,
+    )
     expect(averageTimeInFlow([entry({ entryAtUtc: '' })], now)).toBeNull()
   })
 
   it('uses offsets and UTC across midnight', () => {
     const now = Date.parse('2026-10-24T00:05:00Z')
-    expect(averageTimeInFlow([entry({ entryAtUtc: '2026-10-24T01:45:00+02:00' })], now)).toBe(20)
+    expect(
+      averageTimeInFlow([entry({ entryAtUtc: '2026-10-24T01:45:00+02:00' })], now),
+    ).toBe(20)
+  })
+
+  it('reports a prior-day open entry until the demo seed retires it', () => {
+    const now = Date.parse('2026-10-25T10:00:00Z')
+    expect(averageTimeInFlow([entry({ entryAtUtc: '2026-10-24T10:00:00Z' })], now)).toBe(
+      1440,
+    )
   })
 
   it('groups real queue stages and doctor assignments', () => {
