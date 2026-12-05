@@ -51,10 +51,12 @@ export function PatientsPage() {
   const [draft, setDraft] = useState<PatientFilters>(filters)
   const [showFilters, setShowFilters] = useState(false)
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(5)
+  const [pageSize, setPageSize] = useState(20)
+  const [searchInput, setSearchInput] = useState(routeSearch)
   const [showRegistration, setShowRegistration] = useState(false)
 
   useEffect(() => {
+    setSearchInput(routeSearch)
     setFilters((current) => ({ ...current, search: routeSearch, gender: routeGender }))
     setDraft((current) => ({ ...current, search: routeSearch, gender: routeGender }))
     setPage(1)
@@ -170,16 +172,40 @@ export function PatientsPage() {
       />
 
       <SectionPanel
-        title={t('title')}
+        title={t('totalPatients', { count: totalCount })}
         className="patients-card"
         actions={
           <div className="patients-filter-actions">
+            <form
+              className="patients-inline-search"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault()
+                setFilters((current) => ({ ...current, search: searchInput }))
+                setDraft((current) => ({ ...current, search: searchInput }))
+                setPage(1)
+              }}
+            >
+              <label className="sr-only" htmlFor="patients-inline-search">
+                {t('searchLabel')}
+              </label>
+              <InputText
+                id="patients-inline-search"
+                value={searchInput}
+                placeholder={t('searchPlaceholder')}
+                onChange={(event) => setSearchInput(event.target.value)}
+              />
+              <button type="submit" className="button secondary">
+                {t('searchLabel')}
+              </button>
+            </form>
             <button
               type="button"
               className="button secondary"
               disabled={activeFilterCount === 0}
               onClick={() => {
                 setFilters((current) => ({ ...current, search: '', gender: '' }))
+                setSearchInput('')
                 setPage(1)
               }}
             >
@@ -270,6 +296,7 @@ export function PatientsPage() {
             totalPages={totalPages}
             totalItems={totalCount}
             pageSize={pageSize}
+            pageSizeOptions={[10, 20, 50]}
             onPageChange={setPage}
             onPageSizeChange={(size) => {
               setPageSize(size)
@@ -317,6 +344,7 @@ export function PatientsPage() {
               className="button primary"
               onClick={() => {
                 setFilters(draft)
+                setSearchInput(draft.search)
                 setPage(1)
                 setShowFilters(false)
               }}

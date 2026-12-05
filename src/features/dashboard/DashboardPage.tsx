@@ -303,22 +303,24 @@ export function DashboardPage() {
                     : `${completionPercent}% · ${t('visitsStartedToday', { value: data.visitsToday })}`
                 }
                 icon={Activity}
-                label={t('visitCompletion')}
+                label={t('visitsToday')}
                 tone="blue"
                 to={`/visits?status=Completed&fromDate=${data.localDate}&toDate=${data.localDate}`}
-                value={data.completedVisitsStartedToday}
+                value={data.visitsToday}
               />
             )}
             {canViewQueue && (
               <KpiCard
-                detail={t('averageTimeInFlow')}
+                detail={
+                  queue.isLoading || timeInFlow === null
+                    ? t('averageTimeInFlow')
+                    : `${t('averageTimeInFlow')}: ${flowDuration(timeInFlow)}`
+                }
                 icon={Clock3}
-                label={t('timeInFlow')}
+                label={t('activeQueue')}
                 tone="violet"
                 to="/queue?view=list&sort=longest-wait"
-                value={
-                  queue.isLoading || timeInFlow === null ? '—' : flowDuration(timeInFlow)
-                }
+                value={queue.isLoading ? '—' : queueEntries.length}
               />
             )}
             {canViewVisits && (

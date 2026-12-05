@@ -309,6 +309,30 @@
   text-align: center;
 }
 
+.dashboard-trend:has(.dashboard-trend-empty) {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  padding: 16px;
+  border: 1px dashed var(--auran-border);
+  border-radius: var(--auran-radius-panel);
+  background: var(--auran-surface-soft);
+}
+
+.dashboard-trend:has(.dashboard-trend-empty) .dashboard-trend-graphic,
+.dashboard-trend:has(.dashboard-trend-empty) .dashboard-trend-labels {
+  display: none;
+}
+
+.dashboard-trend:has(.dashboard-trend-empty) .dashboard-trend-empty {
+  position: static;
+  margin: 0;
+}
+
+.dashboard-trend-panel:has(.dashboard-trend-empty) {
+  min-height: 245px;
+}
+
 .dashboard-activity-list,
 .dashboard-stage-legend {
   display: grid;
